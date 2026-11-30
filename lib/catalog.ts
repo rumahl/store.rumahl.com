@@ -1,0 +1,385 @@
+import {promises as fs} from "node:fs";
+import path from "node:path";
+import type {Catalog, Editorial, EditorialCollection, EditorialFeature, EditorialHero, StoreApp, StoreAppRelease, StoreTheme} from "./types";
+
+const DEFAULT_CATALOG_URL = "https://raw.githubusercontent.com/rumahl/apps/main/store.json";
+const MAX_CATALOG_BYTES = 2 * 1024 * 1024;
+const MAX_APPS = 512;
+const MAX_THEMES = 256;
+const APP_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$/;
+
+export class CatalogUnavailableError extends Error {
+  constructor(message = "The public catalog is unavailable.") {
+    super(message);
+    this.name = "CatalogUnavailableError";
+  }
+}
+
+function record(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new CatalogUnavailableError("Catalog contains an invalid entry.");
+  }
+  return value as Record<string, unknown>;
+}
+
+function text(value: unknown, maximum: number, fallback = ""): string {
+  if (typeof value !== "string") return fallback;
+  return value.trim().slice(0, maximum);
+}
+
+function requiredText(value: unknown, maximum: number): string {
+  const result = text(value, maximum);
+  if (!result) throw new CatalogUnavailableError("Catalog contains an incomplete entry.");
+  return result;
+}
+
+function stringList(value: unknown, maximumItems: number, maximumLength: number): string[] {
+  if (!Array.isArray(value)) return [];
+  const result: string[] = [];
+  for (const item of value.slice(0, maximumItems)) {
+    const normalized = text(item, maximumLength);
+    if (normalized && !result.includes(normalized)) result.push(normalized);
+  }
+  return result;
+}
+
+function optionalStringList(value: unknown, maximumLength: number) {
+  const entries = stringList(value, 24, maximumLength);
+  return entries.length ? entries : undefined;
+}
+
+function integerOrNull(value: unknown): number | null {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
+
+function ratingOrNull(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 5
+    ? Math.round(value * 10) / 10
+    : null;
+}
+
+function mediaUrl(value: unknown, base: string): string | null {
+  const raw = text(value, 2048);
+  if (!raw) return null;
+  if (raw.startsWith("/demo/")) return raw;
+  let url: URL;
+  try {
+    url = new URL(raw, base);
+  } catch {
+    return null;
+  }
+  if (
+    url.protocol !== "https:" ||
+    url.hostname !== "raw.githubusercontent.com" ||
+    !url.pathname.startsWith("/rumahl/apps/") ||
+    url.username ||
+    url.password ||
+    url.hash
+  ) return null;
+  return `/media?url=${encodeURIComponent(url.href)}`;
+}
+
+function externalUrl(value: unknown, base: string): string | null {
+  const raw = text(value, 2048);
+  if (!raw) return null;
+  let url: URL;
+  try {
+    url = new URL(raw, base);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" || url.username || url.password || url.hash) return null;
+  return url.href;
+}
+
+function packageUrl(value: unknown, base: string): string {
+  const raw = requiredText(value, 2048);
+  // Demo fixtures ship their package next to the preview assets.
+  if (raw.startsWith("/demo/")) return raw;
+  let url: URL;
+  try {
+    url = new URL(raw, base);
+  } catch {
+    throw new CatalogUnavailableError("Catalog contains an invalid package URL.");
+  }
+  if (url.protocol !== "https:" || url.username || url.password || url.hash) {
+    throw new CatalogUnavailableError("Catalog contains an invalid package URL.");
+  }
+  return url.href;
+}
+
+function normalizeVersionHistory(value: unknown): StoreAppRelease[] {
+  if (!Array.isArray(value)) return [];
+  const releases: StoreAppRelease[] = [];
+  const seen = new Set<string>();
+  for (const item of value.slice(0, 30)) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const entry = item as Record<string, unknown>;
+    const version = text(entry.version, 128);
+    if (!version || seen.has(version)) continue;
+    seen.add(version);
+    const date = text(entry.publishedAt, 32);
+    const timestamp = /^\d{4}-\d{2}-\d{2}$/.test(date) ? Date.parse(date) : NaN;
+    const publishedAt = Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === date ? date : undefined;
+    releases.push({
+      version,
+      releaseNotes: text(entry.releaseNotes, 6000),
+      ...(publishedAt ? {publishedAt} : {}),
+    });
+  }
+  return releases;
+}
+
+function normalizeApp(value: unknown, base: string): StoreApp {
+  const app = record(value);
+  const id = requiredText(app.id, 255);
+  if (!APP_ID.test(id)) throw new CatalogUnavailableError("Catalog contains an invalid app id.");
+  const versionHistory = normalizeVersionHistory(app.versionHistory);
+  return {
+    id,
+    title: requiredText(app.title, 256),
+    version: requiredText(app.version, 128),
+    summary: text(app.summary, 600),
+    description: text(app.description, 12000),
+    releaseNotes: text(app.releaseNotes, 6000),
+    ...(versionHistory.length ? {versionHistory} : {}),
+    publisher: text(app.publisher, 256),
+    submittedBy: text(app.submittedBy, 256) || "rumahl",
+    packageUrl: packageUrl(app.packageUrl, base),
+    sourceUrl: externalUrl(app.sourceUrl, base),
+    categories: stringList(app.categories, 6, 48),
+    iconUrl: mediaUrl(app.iconUrl, base),
+    screenshots: Array.isArray(app.screenshots)
+      ? app.screenshots.slice(0, 6).map((entry) => mediaUrl(entry, base)).filter((entry): entry is string => entry !== null)
+      : [],
+    ...(app.screenshotAspect === "portrait" ? {screenshotAspect: "portrait" as const} : {}),
+    rating: ratingOrNull(app.rating),
+    downloads: integerOrNull(app.downloads),
+    featured: app.featured === true,
+    permissions: stringList(app.permissions, 16, 256),
+    systemRequirements: optionalStringList(typeof app.systemRequirements === "string" ? [app.systemRequirements] : app.systemRequirements, 1000),
+    supportedArchitectures: optionalStringList(app.supportedArchitectures, 64),
+    dependencies: optionalStringList(app.dependencies, 256),
+    license: text(app.license, 256) || undefined,
+    integrations: optionalStringList(app.integrations, 256),
+    fullAccess: app.fullAccess === true,
+    runtime: text(app.runtime, 32, "web"),
+    lifecycle: text(app.lifecycle, 32, "on-demand"),
+    showcase: app.showcase === true,
+  };
+}
+
+function normalizeTheme(value: unknown, base: string): StoreTheme {
+  const theme = record(value);
+  const id = requiredText(theme.id, 255);
+  if (!APP_ID.test(id)) throw new CatalogUnavailableError("Catalog contains an invalid theme id.");
+  return {
+    id,
+    title: requiredText(theme.title, 256),
+    version: requiredText(theme.version, 128),
+    summary: text(theme.summary, 600),
+    description: text(theme.description, 12000),
+    author: text(theme.author, 256),
+    packageUrl: packageUrl(theme.packageUrl, base),
+    categories: stringList(theme.categories, 6, 48),
+    modes: stringList(theme.modes, 4, 16),
+    iconUrl: mediaUrl(theme.iconUrl, base),
+    screenshots: Array.isArray(theme.screenshots)
+      ? theme.screenshots.slice(0, 6).map((entry) => mediaUrl(entry, base)).filter((entry): entry is string => entry !== null)
+      : [],
+    featured: theme.featured === true,
+  };
+}
+
+
+function normalizeHero(value: unknown, base: string): EditorialHero | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const hero = value as Record<string, unknown>;
+  const title = text(hero.title, 120);
+  const summary = text(hero.summary, 600);
+  if (!title || !summary) return null;
+  return {
+    eyebrow: text(hero.eyebrow, 48) || "Featured",
+    title,
+    summary,
+    cta: text(hero.cta, 64) || "Explore the collection",
+    target: text(hero.target, 48) || "featured",
+    image: mediaUrl(hero.image, base),
+  };
+}
+
+function normalizeCollection(value: unknown, base: string): EditorialCollection | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const collection = value as Record<string, unknown>;
+  const id = text(collection.id, 64);
+  const title = text(collection.title, 120);
+  const summary = text(collection.summary, 600);
+  const category = text(collection.category, 48);
+  if (!id || !title || !summary || !category) return null;
+  return {id, title, summary, category, image: mediaUrl(collection.image, base)};
+}
+
+function normalizeFeature(value: unknown, base: string, known: ReadonlySet<string>): EditorialFeature | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const raw = value as Record<string, unknown>;
+  const title = text(raw.title, 120);
+  const summary = text(raw.summary, 600);
+  if (!title || !summary) return undefined;
+  return {
+    eyebrow: text(raw.eyebrow, 48) || "Your private cloud",
+    title,
+    summary,
+    cta: text(raw.cta, 64) || "Browse apps",
+    target: text(raw.target, 48) || "All Apps",
+    appIds: Array.isArray(raw.appIds) ? stringList(raw.appIds, 8, 255).filter((id) => known.has(id)) : [],
+  };
+}
+
+function normalizeEditorial(value: unknown, base: string, appIds: readonly string[]): Editorial | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const raw = value as Record<string, unknown>;
+  const hero = normalizeHero(raw.hero, base);
+  if (!hero) return undefined;
+  const known = new Set(appIds);
+  const featured = Array.isArray(raw.featured)
+    ? stringList(raw.featured, 16, 255).filter((id) => known.has(id))
+    : [];
+  const popular = Array.isArray(raw.popular)
+    ? stringList(raw.popular, 16, 255).filter((id) => known.has(id))
+    : [];
+  const recent = Array.isArray(raw.recent)
+    ? stringList(raw.recent, 16, 255).filter((id) => known.has(id))
+    : [];
+  const feature = normalizeFeature(raw.feature, base, known);
+  const collections: EditorialCollection[] = [];
+  if (Array.isArray(raw.collections)) {
+    const seen = new Set<string>();
+    for (const item of raw.collections.slice(0, 6)) {
+      const collection = normalizeCollection(item, base);
+      if (!collection || seen.has(collection.id)) continue;
+      seen.add(collection.id);
+      collections.push(collection);
+    }
+  }
+  return {hero, featured, popular, recent, ...(feature ? {feature} : {}), collections};
+}
+
+export function normalizeCatalog(value: unknown, base: string): Catalog {
+  const catalog = record(value);
+  if (catalog.storeVersion !== 1) throw new CatalogUnavailableError("Catalog version is not supported.");
+  if (!Array.isArray(catalog.apps) || catalog.apps.length > MAX_APPS) {
+    throw new CatalogUnavailableError("Catalog app list is invalid.");
+  }
+  const apps: StoreApp[] = [];
+  const seenApps = new Set<string>();
+  for (const value of catalog.apps) {
+    const app = normalizeApp(value, base);
+    if (seenApps.has(app.id)) throw new CatalogUnavailableError("Catalog contains duplicate apps.");
+    seenApps.add(app.id);
+    apps.push(app);
+  }
+  const showcaseApps: StoreApp[] = [];
+  if (catalog.showcase !== undefined) {
+    if (!Array.isArray(catalog.showcase) || catalog.showcase.length > 64) {
+      throw new CatalogUnavailableError("Catalog showcase list is invalid.");
+    }
+    const seenShowcase = new Set(seenApps);
+    for (const value of catalog.showcase) {
+      const app = normalizeApp(value, base);
+      if (seenShowcase.has(app.id)) continue;
+      seenShowcase.add(app.id);
+      showcaseApps.push({...app, showcase: true});
+    }
+  }
+  const themes: StoreTheme[] = [];
+  if (catalog.themes !== undefined) {
+    if (!Array.isArray(catalog.themes) || catalog.themes.length > MAX_THEMES) {
+      throw new CatalogUnavailableError("Catalog theme list is invalid.");
+    }
+    const seenThemes = new Set<string>();
+    for (const value of catalog.themes) {
+      const theme = normalizeTheme(value, base);
+      if (seenThemes.has(theme.id)) throw new CatalogUnavailableError("Catalog contains duplicate themes.");
+      seenThemes.add(theme.id);
+      themes.push(theme);
+    }
+  }
+  apps.sort((left, right) => left.title.localeCompare(right.title));
+  themes.sort((left, right) => left.title.localeCompare(right.title));
+  const editorial = normalizeEditorial(catalog.editorial, base, apps.map((app) => app.id));
+  const showcaseEditorial = normalizeEditorial(catalog.showcaseEditorial, base, showcaseApps.map((app) => app.id));
+  return {
+    storeVersion: 1,
+    name: requiredText(catalog.name, 96),
+    description: text(catalog.description, 1024),
+    apps,
+    themes,
+    showcaseApps,
+    ...(editorial ? {editorial} : {}),
+    ...(showcaseEditorial ? {showcaseEditorial} : {}),
+  };
+}
+
+async function parseBytes(bytes: Uint8Array, source: string): Promise<Catalog> {
+  if (bytes.byteLength > MAX_CATALOG_BYTES) throw new CatalogUnavailableError("Catalog is too large.");
+  let value: unknown;
+  try {
+    value = JSON.parse(Buffer.from(bytes).toString("utf8"));
+  } catch {
+    throw new CatalogUnavailableError("Catalog is not valid JSON.");
+  }
+  return normalizeCatalog(value, source);
+}
+
+async function readDemo(): Promise<Catalog> {
+  const file = path.join(process.cwd(), "data", "demo-store.json");
+  const bytes = await fs.readFile(file);
+  const catalog = await parseBytes(bytes, "https://raw.githubusercontent.com/rumahl/apps/main/store.json");
+  return {...catalog, demo: true};
+}
+
+export async function getCatalog(): Promise<Catalog> {
+  const file = process.env.CATALOG_FILE?.trim();
+  if (file) {
+    return parseBytes(await fs.readFile(path.resolve(file)), "https://raw.githubusercontent.com/rumahl/apps/main/store.json");
+  }
+  const source = process.env.CATALOG_URL?.trim() || DEFAULT_CATALOG_URL;
+  let response: Response;
+  try {
+    response = await fetch(source, {
+      headers: {accept: "application/json"},
+      next: {revalidate: 300},
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch {
+    if (process.env.NODE_ENV !== "production" || process.env.STORE_DEMO === "1") return readDemo();
+    throw new CatalogUnavailableError();
+  }
+  if (!response.ok) {
+    if (process.env.NODE_ENV !== "production" || process.env.STORE_DEMO === "1") return readDemo();
+    throw new CatalogUnavailableError();
+  }
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  try {
+    return await parseBytes(bytes, source);
+  } catch (error) {
+    if (process.env.NODE_ENV !== "production" || process.env.STORE_DEMO === "1") return readDemo();
+    throw error;
+  }
+}
+
+export function sourceUrl(): string {
+  return process.env.STORE_SOURCE_URL?.trim() || "https://store.rumahl.com/api/catalog";
+}
+
+export function allCatalogApps(catalog: Catalog): StoreApp[] {
+  return [...catalog.apps, ...catalog.showcaseApps];
+}
+
+export function findApp(catalog: Catalog, id: string): StoreApp | undefined {
+  return allCatalogApps(catalog).find((app) => app.id === id);
+}
+
+export function findTheme(catalog: Catalog, id: string): StoreTheme | undefined {
+  return catalog.themes.find((theme) => theme.id === id);
+}

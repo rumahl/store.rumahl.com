@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "com.rumahl.examples.paper",
+  "name": "Paper",
+  "base": "iris",
+  "modes": ["light", "dark"],
+  "tokens": {
+    "color.accent": "#28694c",
+    "color.on.accent": "#ffffff",
+    "color.canvas.background": "#efe9dd",
+    "color.panel.background": "#f8f4ea",
+    "color.window.background": "#f8f4ea",
+    "color.text.primary": "#241f18",
+    "color.text.muted": "#6b6154",
+    "color.surface.strong": "#ffffff",
+    "color.divider": "#d8cfbe",
+    "shape.radius.window": "18px"
+  },
+  "preview": "/demo/themes/paper/preview.png"
+}

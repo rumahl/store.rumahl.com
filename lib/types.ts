@@ -1,0 +1,104 @@
+export interface StoreAppRelease {
+  version: string;
+  releaseNotes: string;
+  publishedAt?: string;
+}
+
+export interface StoreApp {
+  id: string;
+  title: string;
+  version: string;
+  summary: string;
+  description: string;
+  releaseNotes: string;
+  versionHistory?: StoreAppRelease[];
+  publisher: string;
+  /** The account that uploaded this listing, which can differ from the publisher. */
+  submittedBy: string;
+  packageUrl: string;
+  sourceUrl: string | null;
+  categories: string[];
+  iconUrl: string | null;
+  screenshots: string[];
+  /** Layout hint for screenshot galleries. */
+  screenshotAspect?: "portrait";
+  rating: number | null;
+  downloads: number | null;
+  featured: boolean;
+  permissions: string[];
+  systemRequirements?: string[];
+  supportedArchitectures?: string[];
+  dependencies?: string[];
+  license?: string;
+  integrations?: string[];
+  fullAccess: boolean;
+  runtime: string;
+  lifecycle: string;
+  /** A catalog example using a real project, without a signed package. */
+  showcase: boolean;
+}
+
+export interface StoreTheme {
+  id: string;
+  title: string;
+  version: string;
+  summary: string;
+  description: string;
+  author: string;
+  packageUrl: string;
+  categories: string[];
+  modes: string[];
+  iconUrl: string | null;
+  screenshots: string[];
+  featured: boolean;
+}
+
+export interface EditorialHero {
+  eyebrow: string;
+  title: string;
+  summary: string;
+  cta: string;
+  target: string;
+  image: string | null;
+}
+
+export interface EditorialCollection {
+  id: string;
+  title: string;
+  summary: string;
+  category: string;
+  image: string | null;
+}
+
+export interface EditorialFeature {
+  eyebrow: string;
+  title: string;
+  summary: string;
+  cta: string;
+  target: string;
+  appIds: string[];
+}
+
+export interface Editorial {
+  hero: EditorialHero;
+  featured: string[];
+  popular: string[];
+  recent: string[];
+  feature?: EditorialFeature;
+  collections: EditorialCollection[];
+}
+
+export interface Catalog {
+  storeVersion: 1;
+  name: string;
+  description: string;
+  apps: StoreApp[];
+  themes: StoreTheme[];
+  editorial?: Editorial;
+  /** Real projects shown as example listings; not signed packages. */
+  showcaseApps: StoreApp[];
+  /** Discovery content for the example listings. */
+  showcaseEditorial?: Editorial;
+  /** True when the response came from the local demo fixture. */
+  demo?: boolean;
+}

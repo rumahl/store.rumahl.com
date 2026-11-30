@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+.DS_Store
+*.tsbuildinfo
+
+# Local crash dumps and imported source archives.
+core.*
+/Archive.zip

@@ -1,0 +1,134 @@
+import type {Metadata} from "next";
+import Link from "next/link";
+import {notFound} from "next/navigation";
+import {AppIcon} from "@/components/AppIcon";
+import {AppGallery} from "@/components/AppGallery";
+import {AppTechnicalDetails} from "@/components/AppTechnicalDetails";
+import {AppVersionHistory} from "@/components/AppVersionHistory";
+import {AppListCard} from "@/components/AppListCard";
+import {InstallDialog} from "@/components/InstallDialog";
+import {allCatalogApps, findApp, getCatalog} from "@/lib/catalog";
+import {publisherHref} from "@/lib/publishers";
+import {runtimeLabel} from "@/lib/editorial";
+import {categoryHref} from "@/lib/taxonomy";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({params}: {params: Promise<{id: string}>}): Promise<Metadata> {
+  const {id} = await params;
+  const catalog = await getCatalog();
+  const app = findApp(catalog, decodeURIComponent(id));
+  return app
+    ? {title: app.title, description: app.summary || `${app.title} for rumahl OS.`}
+    : {title: "App not found"};
+}
+
+export default async function AppDetailPage({params}: {params: Promise<{id: string}>}) {
+  const {id} = await params;
+  const catalog = await getCatalog();
+  const app = findApp(catalog, decodeURIComponent(id));
+  if (!app) notFound();
+  const related = [...allCatalogApps(catalog)]
+    .filter((entry) => entry.id !== app.id)
+    .sort((left, right) => Number(right.categories.some((category) => app.categories.includes(category))) - Number(left.categories.some((category) => app.categories.includes(category))) || left.title.localeCompare(right.title))
+    .slice(0, 3);
+  const descriptionLines = (app.description || app.summary || "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const bullets = descriptionLines.filter((line) => /^[-*•]\s+/.test(line)).map((line) => line.replace(/^[-*•]\s+/, ""));
+  const prose = descriptionLines.filter((line) => !/^[-*•]\s+/.test(line));
+  const hasBullets = bullets.length >= 2;
+  const projectUrl = app.sourceUrl ?? app.packageUrl;
+  const artwork = app.iconUrl ?? app.screenshots[0];
+  const category = app.categories[0];
+  return <>
+    <nav className="store-breadcrumb" aria-label="Breadcrumb">
+      <Link href="/">Store</Link><span>/</span><Link href="/apps">Apps</Link><span>/</span><span>{app.title}</span>
+    </nav>
+
+    <article className="store-detail store-detail--app store-detail--listing" data-app-accent>
+      <header className="store-app-head store-app-head--artwork">
+        {artwork ? <img className="store-app-head__wash" src={artwork} alt="" /> : null}
+        <div className="store-app-head__identity">
+          <AppIcon app={app} size="xl" />
+          <div className="store-app-head__copy">
+            <div className="store-app-head__eyebrow">
+              <span>{app.categories[0] ?? "App"}</span>
+              {app.showcase ? <><span>·</span><span className="store-app-head__example">Example</span></> : null}
+              {app.fullAccess ? <><span>·</span><span className="store-app-head__warning">Full system access</span></> : null}
+            </div>
+            <h1>{app.title}</h1>
+            <p className="store-app-head__tagline">{app.summary || "A signed app for rumahl OS."}</p>
+          </div>
+          <div className="store-app-head__actions">
+            {app.showcase
+              ? <InstallDialog appTitle={app.title} example />
+              : <InstallDialog appId={app.id} appTitle={app.title} />}
+          </div>
+        </div>
+      </header>
+
+      {app.fullAccess ? <aside className="store-warning" role="note">
+        <strong>Broad access requested</strong>
+        <p>This source marks the app as full system access. The signed manifest is still authoritative; read the permissions before installing.</p>
+      </aside> : null}
+
+      <dl className="store-app-metadata" aria-label="App information">
+        <div><dt>Version</dt><dd>{app.showcase ? "Not verified" : app.version}</dd></div>
+        <div><dt>Category</dt><dd>{category ? <Link href={categoryHref(category)}>{category}</Link> : "App"}</dd></div>
+        <div><dt>Runtime</dt><dd>{app.showcase ? "Self-hosted" : runtimeLabel(app.runtime)}</dd></div>
+        <div><dt>Developer</dt><dd>{app.publisher ? <Link href={publisherHref(app.publisher)}>{app.publisher}</Link> : "—"}</dd></div>
+        <div><dt>Submitted by</dt><dd>{app.submittedBy || "—"}</dd></div>
+        <div><dt>{app.showcase ? "Listing" : "Compatibility"}</dt><dd>{app.showcase ? "Project example" : "rumahl OS"}</dd></div>
+      </dl>
+
+      {app.screenshots.length
+        ? <AppGallery images={app.screenshots} title={app.title} aspect={app.screenshotAspect} wide />
+        : <section className="store-app-gallery" aria-label="No screenshots">
+          <div className="store-app-gallery__fallback">
+            <AppIcon app={app} size="lg" />
+            <span>{app.title}</span>
+            <small>No screenshots provided.</small>
+          </div>
+        </section>}
+
+      <div className="store-app-body">
+        <div className="store-app-body__main">
+          <section className="store-app-section">
+            <span className="store-eyebrow">About</span>
+            <h2>About {app.title}</h2>
+            {hasBullets
+              ? <>
+                {prose.map((line, index) => <p key={`${line}:${index}`}>{line}</p>)}
+                <ul className="store-feature-list">{bullets.map((line) => <li key={line}>{line}</li>)}</ul>
+              </>
+              : <p>{(prose.join(" ") || app.summary || "No description was provided by the publisher.")}</p>}
+          </section>
+
+          <AppTechnicalDetails app={app} />
+        </div>
+
+        <aside className="store-app-body__aside">
+          <AppVersionHistory app={app} projectUrl={projectUrl} />
+          <div className="store-app-details">
+            <span className="store-eyebrow">{app.showcase ? "Project" : "App details"}</span>
+            <dl>
+              <div><dt>Lifecycle</dt><dd>{app.showcase ? "Server project" : app.lifecycle === "always-on" ? "Always on" : "On demand"}</dd></div>
+              <div><dt>{app.showcase ? "Website" : "Source code"}</dt><dd><a href={projectUrl} rel="noreferrer">Open project ↗</a></dd></div>
+              {!app.showcase ? <div><dt>Package</dt><dd><a href={app.packageUrl} rel="noreferrer">Open package JSON ↗</a></dd></div> : null}
+              <div><dt>{app.showcase ? "Listing ID" : "App ID"}</dt><dd><code>{app.id}</code></dd></div>
+            </dl>
+          </div>
+
+          <div className="store-trust">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3.5 19 6v6c0 4.4-3 7.5-7 8.5-4-1-7-4.1-7-8.5V6Z" /><path d="m9 12 2 2 4-4" /></svg>
+            <div><strong>{app.showcase ? "Project example" : "Signed, not certified"}</strong><p>{app.showcase ? "This is a project listing, not a signed rumahl package. Open the project for installation instructions." : "The package signature proves publisher identity and integrity. It does not prove that the app is safe, reviewed or supported."}</p></div>
+          </div>
+        </aside>
+      </div>
+
+      {related.length ? <section className="store-related">
+        <div className="store-section-head"><div><span className="store-eyebrow">More</span><h2>Related apps</h2></div><Link href="/apps" className="store-section-link">See all <span aria-hidden="true">→</span></Link></div>
+        <div className="store-app-list-grid">{related.map((entry) => <AppListCard key={entry.id} app={entry} />)}</div>
+      </section> : null}
+    </article>
+  </>;
+}

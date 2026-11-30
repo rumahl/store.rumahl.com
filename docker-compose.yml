@@ -1,0 +1,27 @@
+# Run the public storefront against a local checkout of rumahl/apps.
+#
+# The web app does not bundle the catalog: the generated store.json and the
+# package files live in the apps repository. Mount it read-only and point
+# CATALOG_FILE at the generated catalog.
+#
+#   RUMAHL_APPS_DIR=/srv/rumahl/apps docker compose up -d --build
+#
+services:
+  store:
+    # Published by .github/workflows/publish-image.yml. Use `--build` to build
+    # the local checkout instead of pulling the image.
+    image: ghcr.io/rumahl/store:latest
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      CATALOG_FILE: /catalog/store.json
+      STORE_SOURCE_URL: https://store.rumahl.com/api/catalog
+    volumes:
+      - ${RUMAHL_APPS_DIR:-../apps}:/catalog:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/catalog"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
