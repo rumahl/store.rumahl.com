@@ -67,18 +67,19 @@ export default function SubmitPage() {
           <li>
             <span>02</span>
             <div>
-              <strong>Open a pull request</strong>
-              <p>Add the signed release, listing, assets and public key. The validator checks every signature and digest.</p>
+              <strong>Submit the signed release</strong>
+              <p>A listed app can be imported automatically from its signed release. A new app needs one pull request with the listing, icon, screenshots, public key and source repository.</p>
             </div>
           </li>
           <li>
             <span>03</span>
             <div>
-              <strong>Merge and publish</strong>
-              <p>After review, the catalog workflow regenerates <code>store.json</code> and the package documents.</p>
+              <strong>Review, merge and publish</strong>
+              <p>A maintainer reviews every import. After merge, the catalog workflow regenerates <code>store.json</code> and the package documents; the storefront reads them at runtime.</p>
             </div>
           </li>
         </ol>
+        <p className="store-fineprint">Already listed? Publishing a new signed release updates the catalog automatically through the app repository's release dispatch; the storefront needs no deployment. Apps without that workflow can open an issue for each new version.</p>
         <div className="store-warning">
           <strong>Issues and pull requests are public.</strong>
           <p>Never paste private keys, signing seeds, tokens or user data. Report a vulnerability through <a href="https://rumahl.com/security">rumahl.com/security</a> instead of a public issue.</p>
