@@ -144,6 +144,7 @@ function normalizeApp(value: unknown, base: string): StoreApp {
     releaseNotes: text(app.releaseNotes, 6000),
     ...(versionHistory.length ? {versionHistory} : {}),
     publisher: text(app.publisher, 256),
+    publisherId: text(app.publisherId, 256),
     submittedBy: text(app.submittedBy, 256) || "rumahl",
     packageUrl: packageUrl(app.packageUrl, base),
     sourceUrl: externalUrl(app.sourceUrl, base),

@@ -1,4 +1,4 @@
-/** Stable URL slug for a publisher display name. */
+/** Stable URL slug for a publisher identity. */
 export function publisherSlug(value: string): string {
   const slug = value
     .trim()
@@ -14,4 +14,9 @@ export function publisherSlug(value: string): string {
 
 export function publisherHref(value: string): string {
   return `/publishers/${encodeURIComponent(publisherSlug(value))}`;
+}
+
+/** Prefer the stable publisher ID; fall back for older catalogs and showcase entries. */
+export function publisherKey(app: {publisherId?: string; publisher?: string}): string {
+  return (app.publisherId || app.publisher || "").trim();
 }

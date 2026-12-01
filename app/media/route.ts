@@ -51,13 +51,36 @@ export async function GET(request: Request) {
   if (!IMAGE_TYPES.has(contentType)) return fail(502, "image-type-not-allowed");
   const declared = Number(response.headers.get("content-length") ?? "0");
   if (Number.isFinite(declared) && declared > MAX_BYTES) return fail(502, "image-too-large");
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.byteLength > MAX_BYTES) return fail(502, "image-too-large");
-  return new Response(bytes, {
+  const body = response.body;
+  if (!body) return fail(502, "image-upstream-unavailable");
+  // Stream the image and abort as soon as the limit is exceeded; never buffer
+  // an unbounded upstream response just to measure it.
+  const reader = body.getReader();
+  let received = 0;
+  const stream = new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      const {done, value} = await reader.read();
+      if (done) {
+        controller.close();
+        return;
+      }
+      received += value.byteLength;
+      if (received > MAX_BYTES) {
+        await reader.cancel().catch(() => {});
+        controller.error(new Error("image-too-large"));
+        return;
+      }
+      controller.enqueue(value);
+    },
+    cancel() {
+      return reader.cancel().catch(() => {});
+    },
+  });
+  return new Response(stream, {
     status: 200,
     headers: {
       "Content-Type": contentType,
-      "Content-Length": String(bytes.byteLength),
+      ...(Number.isFinite(declared) && declared > 0 ? {"Content-Length": String(declared)} : {}),
       "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
       "X-Content-Type-Options": "nosniff",
     },
