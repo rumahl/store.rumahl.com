@@ -27,6 +27,7 @@ export default function SubmitPage() {
         <p>Web, container or native. The listing needs a signed manifest, a publisher key and a build a reviewer can install.</p>
         <ul className="store-feature-list">
           <li>A stable app ID and a publisher identity in the trust store</li>
+          <li>A signing key ID from the key guide, with its public key in the trust store</li>
           <li>A signed release in an immutable version directory</li>
           <li>Icon, real screenshots, summary and up to six categories</li>
           <li>Runtime, permissions and a public source or package URL</li>
@@ -34,6 +35,7 @@ export default function SubmitPage() {
         <div className="store-submit-actions">
           <a className="rwds-button" data-variant="primary" href="https://github.com/rumahl/apps/issues/new?template=app-submission.yml">Open app issue</a>
           <a className="store-section-link" href="https://github.com/rumahl/apps/blob/main/CONTRIBUTING.md">Read the guide</a>
+          <a className="store-section-link" href="https://github.com/rumahl/apps/blob/main/docs/signing-keys.md">Signing keys</a>
         </div>
       </article>
       <article className="store-submit-card">
