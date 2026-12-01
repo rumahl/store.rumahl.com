@@ -127,17 +127,16 @@ read at request time by `getCatalog()`. A new app, version, icon, screenshot or
 release note is **data**, not code, so the storefront does **not** need to be
 rebuilt or redeployed for it.
 
-- **Mounted catalog** (`CATALOG_FILE=/catalog/store.json`): the next request
-  after the file changes sees the new app. `docker compose up` does not need to
-  run again; a restarted container is not required either.
-- **Remote catalog** (`CATALOG_URL=...`): the storefront caches it for five
-  minutes (`revalidate: 300`) and sends `Cache-Control: max-age=300,
-  stale-while-revalidate=600`. A new release appears within that window; purge
-  the CDN cache if it must be instant.
-- **Never bake the catalog into the image.** The published image
-  (`ghcr.io/rumahl/store`) is generic. A custom image that `COPY`s
-  `store.json` would have to be rebuilt for every app; the composed setup
-  mounts it instead.
+- **Default remote catalog:** the app fetches
+  `https://raw.githubusercontent.com/rumahl/apps/main/store.json`, caches it for
+  five minutes (`revalidate: 300`) and sends `Cache-Control: max-age=300,
+  stale-while-revalidate=600`. A new release appears within that window; a
+  deployment is not required.
+- **Self-hosted `CATALOG_FILE`:** a local Node deployment can read the generated
+  file directly. The next request after the file changes sees the new app.
+- **Never bake the catalog into the build.** A deployment that inlines
+  `store.json` would have to be rebuilt for every app; read it at runtime
+  instead.
 
 Rebuild and redeploy the store only when its own code, styles, dependencies or
 catalog schema change. The app's container image is built in the app's own
@@ -145,15 +144,15 @@ repository and referenced by digest; the storefront never compiles an app.
 
 ## Deployment shapes
 
-- **Docker / own server (current compose file):** pull the generic image, mount
-  the generated `rumahl/apps` catalog read-only (or set `CATALOG_URL`). App
-  releases do not restart or rebuild the container.
-- **Vercel / Cloudflare / other serverless hosts:** deploy the app once and set
-  `CATALOG_URL` to the published catalog. There is no filesystem to mount, so
-  `CATALOG_FILE` is not suitable. A static export is not supported: the store
-  needs server rendering and the media proxy.
-- **CDN in front of the container:** respect the catalog cache headers, or add
-  a purge step to the app release pipeline.
+- **Vercel (current host):** import `rumahl/store.rumahl.com` as a Next.js
+  project. No build variables are required; `CATALOG_URL` may pin a different
+  public catalog. `CATALOG_FILE` is not available on serverless hosts. A static
+  export is not supported: the store needs server rendering and the media proxy.
+- **Self-hosted Node:** `pnpm install --frozen-lockfile && pnpm build &&
+  pnpm start` behind HTTPS. `CATALOG_FILE` may point at a local `rumahl/apps`
+  checkout; otherwise the default remote catalog is used.
+- **CDN:** respect the catalog cache headers, or purge the edge when a release
+  must be visible immediately.
 
 ## Build
 
@@ -228,31 +227,26 @@ returns secret values.
 The app needs Node.js 22.14 or newer and outbound HTTPS access to
 `raw.githubusercontent.com`.
 
+**Vercel:** import this repository as a Next.js project. The default catalog is
+the public `rumahl/apps` raw catalog; set `CATALOG_URL` only to override it. Do
+not set `CATALOG_FILE` on Vercel.
+
+**Self-hosted Node:**
+
 ```sh
 pnpm install --frozen-lockfile
 pnpm build
 pnpm start
 ```
 
-A `Dockerfile` is included for a minimal container deployment. Set
-`CATALOG_URL` and `STORE_SOURCE_URL` for the environment.
-
-The catalog is generated in the `rumahl/apps` repository and is not bundled
-into this image. Mount that checkout read-only and point `CATALOG_FILE` at its
-generated `store.json`:
-
-```sh
-RUMAHL_APPS_DIR=/srv/rumahl/apps docker compose up -d --build
-```
+For a local catalog checkout, set `CATALOG_FILE=/path/to/apps/store.json`;
+otherwise the remote default is used. `STORE_SOURCE_URL` controls the install
+handoff shown on app pages.
 
 Health check: `GET /api/health` (catalog configured) or `GET /api/catalog`
 (catalog content). The origin must be reachable from the public hostname;
-Cloudflare error 522 means the container or its catalog volume is down.
-
-Pushes to `main` publish `ghcr.io/rumahl/store:latest` (and a SHA tag) with
-the repository `GITHUB_TOKEN`; tags publish the tag name as well. The host can
-pull the image; the catalog is always mounted from `rumahl/apps`, never baked
-into the image.
+Cloudflare error 522 means the deployment is down, and
+`catalogConfigured: false` means the catalog source cannot be read.
 
 ## Security
 
