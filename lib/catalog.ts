@@ -320,6 +320,16 @@ export function normalizeCatalog(value: unknown, base: string): Catalog {
   };
 }
 
+/** The configured catalog source, including the built-in public default. */
+export function catalogSource(): string {
+  return process.env.CATALOG_FILE?.trim() || process.env.CATALOG_URL?.trim() || DEFAULT_CATALOG_URL;
+}
+
+/** True when a catalog can be read; the built-in default always qualifies. */
+export function catalogConfigured(): boolean {
+  return Boolean(catalogSource());
+}
+
 async function parseBytes(bytes: Uint8Array, source: string): Promise<Catalog> {
   if (bytes.byteLength > MAX_CATALOG_BYTES) throw new CatalogUnavailableError("Catalog is too large.");
   let value: unknown;
@@ -343,7 +353,7 @@ export async function getCatalog(): Promise<Catalog> {
   if (file) {
     return parseBytes(await fs.readFile(path.resolve(file)), "https://raw.githubusercontent.com/rumahl/apps/main/store.json");
   }
-  const source = process.env.CATALOG_URL?.trim() || DEFAULT_CATALOG_URL;
+  const source = catalogSource();
   let response: Response;
   try {
     response = await fetch(source, {
