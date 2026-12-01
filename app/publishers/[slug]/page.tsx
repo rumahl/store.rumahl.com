@@ -17,7 +17,10 @@ async function resolvePublisher(slug: string) {
     ? byId
     : apps.filter((app) => app.publisher && publisherSlug(app.publisher) === slug);
   const name = selected[0]?.publisherId || selected[0]?.publisher || "";
-  const display = selected[0]?.publisher || "";
+  // Only show a display name when every listing under this identity agrees;
+  // a packaging publisher covers several upstream projects.
+  const displays = [...new Set(selected.map((app) => app.publisher).filter(Boolean))];
+  const display = displays.length === 1 ? displays[0] : "";
   return {catalog, apps: selected, name, display};
 }
 
