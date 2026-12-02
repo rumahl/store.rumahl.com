@@ -394,3 +394,60 @@ export function findApp(catalog: Catalog, id: string): StoreApp | undefined {
 export function findTheme(catalog: Catalog, id: string): StoreTheme | undefined {
   return catalog.themes.find((theme) => theme.id === id);
 }
+
+/** The signed catalog bytes exactly as published. */
+export async function catalogBytes(): Promise<ArrayBuffer> {
+  const file = process.env.CATALOG_FILE?.trim();
+  if (file) {
+    const bytes = await fs.readFile(path.resolve(file));
+    return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+  }
+  let response: Response;
+  try {
+    response = await fetch(catalogSource(), {
+      headers: {accept: "application/json"},
+      next: {revalidate: 300},
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch {
+    throw new CatalogUnavailableError();
+  }
+  if (!response.ok) throw new CatalogUnavailableError();
+  const bytes = await response.arrayBuffer();
+  if (bytes.byteLength > MAX_CATALOG_BYTES) throw new CatalogUnavailableError();
+  return bytes;
+}
+
+function catalogSignatureSource(): string {
+  const configured = process.env.CATALOG_SIGNATURE_URL?.trim();
+  if (configured) return configured;
+  const url = new URL(catalogSource());
+  if (!url.pathname.endsWith("/store.json")) {
+    throw new CatalogUnavailableError("This catalog has no signature URL.");
+  }
+  url.pathname = url.pathname.replace(/store\.json$/, "store.sig.json");
+  return url.href;
+}
+
+/** Detached catalog signature, by convention next to store.json. */
+export async function catalogSignatureBytes(): Promise<ArrayBuffer> {
+  const file = process.env.CATALOG_SIGNATURE_FILE?.trim();
+  if (file) {
+    const bytes = await fs.readFile(path.resolve(file));
+    return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+  }
+  let response: Response;
+  try {
+    response = await fetch(catalogSignatureSource(), {
+      headers: {accept: "application/json"},
+      next: {revalidate: 300},
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch {
+    throw new CatalogUnavailableError();
+  }
+  if (!response.ok) throw new CatalogUnavailableError();
+  const bytes = await response.arrayBuffer();
+  if (bytes.byteLength > 64 * 1024) throw new CatalogUnavailableError();
+  return bytes;
+}

@@ -1,20 +1,22 @@
 import {NextResponse} from "next/server";
-import {getCatalog} from "@/lib/catalog";
+import {CatalogUnavailableError, catalogBytes} from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const catalog = await getCatalog();
-    return NextResponse.json(catalog, {
+    const bytes = await catalogBytes();
+    return new Response(bytes, {
+      status: 200,
       headers: {
+        "Content-Type": "application/json; charset=utf-8",
         "Cache-Control": "public, max-age=300, stale-while-revalidate=600",
         "Access-Control-Allow-Origin": "*",
         "Access-Control-Allow-Methods": "GET, OPTIONS",
         "X-Content-Type-Options": "nosniff",
       },
     });
-  } catch {
+  } catch (error) {
     return NextResponse.json(
       {error: "catalog-unavailable"},
       {
