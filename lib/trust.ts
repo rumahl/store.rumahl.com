@@ -19,7 +19,7 @@ async function fetchText(url: string): Promise<string> {
   const response = await fetch(url, {
     headers: {accept: "application/json"},
     redirect: "manual",
-    next: {revalidate: 300},
+    cache: "no-store",
     signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok || response.status >= 300) throw new TrustUnavailableError();
