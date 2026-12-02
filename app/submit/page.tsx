@@ -91,7 +91,7 @@ export default function SubmitPage() {
       <section aria-labelledby="submit-review-title">
         <SectionHead id="submit-review-title" kicker="Review" title="What a maintainer checks." />
         <ul className="store-feature-list">
-          <li>The upstream developer, submitter and (for curated apps) the store signing identity</li>
+          <li>The upstream developer (optionally GitHub-verified), submitter and the store signing identity</li>
           <li>The signed manifest and every digest in the release</li>
           <li>Listing copy, icon, screenshots and categories against the package</li>
           <li>Runtime, permission surface and the install test in rumahl OS</li>

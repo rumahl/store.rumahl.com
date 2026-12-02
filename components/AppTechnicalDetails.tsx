@@ -1,9 +1,10 @@
 import type {StoreApp} from "@/lib/types";
+import {permissionLabel} from "@/lib/permissions";
 
 export function AppTechnicalDetails({app}: {app: StoreApp}) {
   const details = [
     {label: "System requirements", values: app.systemRequirements},
-    {label: "Permissions", values: app.permissions},
+    {label: "Permissions", values: app.permissions?.map(permissionLabel)},
     {label: "Supported architectures", values: app.supportedArchitectures},
     {label: "Dependencies", values: app.dependencies},
     {label: "License", values: app.license ? [app.license] : undefined},

@@ -15,6 +15,10 @@ export interface StoreApp {
   publisher: string;
   /** Upstream project or author, shown as the developer. */
   developer: string;
+  /** Verified GitHub account for the developer, when a maintainer ran the CLI. */
+  developerGithub: string;
+  developerOrg: string;
+  developerVerified: {user: string; org: string | null; method: string; checkedAt: string} | null;
   /** Stable publisher identity used for the publisher page and the trust store. */
   publisherId: string;
   /** The catalog package carries a verified signature. */

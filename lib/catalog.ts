@@ -145,6 +145,16 @@ function normalizeApp(value: unknown, base: string): StoreApp {
     ...(versionHistory.length ? {versionHistory} : {}),
     publisher: text(app.publisher, 256),
     developer: text(app.developer, 256),
+    developerGithub: text(app.developerGithub, 64),
+    developerOrg: text(app.developerOrg, 64),
+    developerVerified: app.developerVerified && typeof app.developerVerified === "object"
+      ? {
+          user: text((app.developerVerified as Record<string, unknown>).user, 64),
+          org: text((app.developerVerified as Record<string, unknown>).org, 64) || null,
+          method: text((app.developerVerified as Record<string, unknown>).method, 32),
+          checkedAt: text((app.developerVerified as Record<string, unknown>).checkedAt, 32),
+        }
+      : null,
     publisherId: text(app.publisherId, 256),
     signed: app.signed === true,
     submittedBy: text(app.submittedBy, 256) || "rumahl",

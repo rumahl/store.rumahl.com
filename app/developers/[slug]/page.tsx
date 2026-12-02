@@ -13,7 +13,8 @@ async function resolveDeveloper(slug: string) {
     const name = app.developer || app.publisher;
     return Boolean(name) && developerSlug(name) === slug;
   });
-  return {apps, name: apps[0]?.developer || apps[0]?.publisher || ""};
+  const verified = apps.find((app) => app.developerVerified)?.developerVerified ?? null;
+  return {apps, name: apps[0]?.developer || apps[0]?.publisher || "", verified};
 }
 
 export async function generateMetadata({params}: {params: Promise<{slug: string}>}): Promise<Metadata> {
@@ -26,9 +27,10 @@ export async function generateMetadata({params}: {params: Promise<{slug: string}
 
 export default async function DeveloperPage({params}: {params: Promise<{slug: string}>}) {
   const {slug} = await params;
-  const {apps, name} = await resolveDeveloper(decodeURIComponent(slug));
+  const {apps, name, verified} = await resolveDeveloper(decodeURIComponent(slug));
   if (!apps.length) notFound();
   const installable = apps.filter((app) => !app.showcase).length;
+  const github = verified?.user || apps[0]?.developerGithub;
   return <>
     <nav className="store-breadcrumb" aria-label="Breadcrumb">
       <Link href="/">Store</Link><span>/</span><Link href="/apps">Apps</Link><span>/</span><span>{name}</span>
@@ -37,6 +39,11 @@ export default async function DeveloperPage({params}: {params: Promise<{slug: st
       <span className="store-eyebrow">Developer</span>
       <h1>{name}</h1>
       <p>{apps.length} {apps.length === 1 ? "listing" : "listings"}{installable ? `, ${installable} installable in rumahl OS` : ""}.</p>
+      {verified ? <p className="developer-verified"><span aria-hidden="true">✓</span> GitHub account verified{verified.org ? ` · member of ${verified.org}` : ""}.</p> : null}
+      <div className="store-page-actions">
+        {github ? <a className="rwds-button" data-variant="secondary" href={`https://github.com/${encodeURIComponent(github)}`} target="_blank" rel="noreferrer noopener">GitHub profile</a> : null}
+        {verified?.org ? <a className="store-section-link" href={`https://github.com/${encodeURIComponent(verified.org)}`} target="_blank" rel="noreferrer noopener">{verified.org} on GitHub</a> : null}
+      </div>
     </section>
     <section className="store-section store-section--tight">
       <div className="store-app-list-grid">

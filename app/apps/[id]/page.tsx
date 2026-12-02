@@ -79,7 +79,7 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
         <div><dt>Category</dt><dd>{category ? <Link href={categoryHref(category)}>{category}</Link> : "App"}</dd></div>
         <div><dt>Runtime</dt><dd>{app.showcase ? "Self-hosted" : runtimeLabel(app.runtime)}</dd></div>
         <div><dt>Developer</dt><dd>{app.developer || app.publisher
-          ? <Link href={developerHref(app.developer || app.publisher)}>{app.developer || app.publisher}</Link>
+          ? <><Link href={developerHref(app.developer || app.publisher)}>{app.developer || app.publisher}</Link>{app.developerVerified ? <span className="developer-verified" title="GitHub account verified">✓</span> : null}</>
           : "—"}</dd></div>
         <div><dt>Signed by</dt><dd>{app.signed && publisherKey(app)
           ? <Link href={publisherHref(publisherKey(app))}>{app.publisher || app.publisherId}</Link>

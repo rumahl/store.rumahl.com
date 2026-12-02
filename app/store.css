@@ -1214,3 +1214,7 @@ body:has(.rwds-dialog[open], .store-lightbox[open]) { overflow: hidden; }
 .store-unsigned { color: var(--amber, #c77d00); font-weight: 650; }
 .store-unsigned-consent { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; font-size: 12px; line-height: 1.4; }
 .store-unsigned-consent input { margin-top: 2px; }
+
+/* GitHub-verified developer identity (CLI annotation, not a certification). */
+.developer-verified { color: var(--green, #2f9e62); font-size: 12px; font-weight: 650; }
+.store-app-metadata .developer-verified { margin-left: 6px; }
