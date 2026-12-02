@@ -13,8 +13,12 @@ export interface StoreApp {
   releaseNotes: string;
   versionHistory?: StoreAppRelease[];
   publisher: string;
+  /** Upstream project or author, shown as the developer. */
+  developer: string;
   /** Stable publisher identity used for the publisher page and the trust store. */
   publisherId: string;
+  /** The catalog package carries a verified signature. */
+  signed: boolean;
   /** The account that uploaded this listing, which can differ from the publisher. */
   submittedBy: string;
   packageUrl: string;

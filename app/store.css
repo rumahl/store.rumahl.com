@@ -1189,3 +1189,22 @@ body:has(.rwds-dialog[open], .store-lightbox[open]) { overflow: hidden; }
 @media (forced-colors: active) {
   :is(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
 }
+
+
+/* Built-in shield for catalog packages with a verified signature. */
+.store-app-list-card__title { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.signed-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  color: var(--green, #2f9e62);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.signed-badge svg { flex: none; }
+.signed-badge--unsigned { color: var(--amber, #c77d00); }
+.store-app-head__eyebrow .signed-badge { text-transform: none; font-size: 11px; letter-spacing: 0; }

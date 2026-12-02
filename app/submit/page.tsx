@@ -24,7 +24,7 @@ export default function SubmitPage() {
       <article className="store-submit-card">
         <span className="store-eyebrow">01 · App</span>
         <h2>Submit an app</h2>
-        <p>Web, container or native. The listing needs a package source, an accurate upstream developer and a build a reviewer can install. rumahl signs curated packages after review.</p>
+        <p>Web, container or native. The listing needs a package source, an accurate upstream developer and a build a reviewer can install. rumahl signs curated packages after review, in CI or on the signing machine.</p>
         <ul className="store-feature-list">
           <li>A stable app ID and an accurate upstream developer</li>
           <li>Curated apps are signed by rumahl; no submitter key is needed</li>
@@ -70,7 +70,7 @@ export default function SubmitPage() {
             <span>02</span>
             <div>
               <strong>Submit the package</strong>
-              <p>A listed app can be imported automatically from its store-signed release. A new app needs one pull request with the listing, icon, screenshots and source repository; a maintainer signs it after review.</p>
+              <p>A listed app can be imported automatically from its store-signed release. A new app needs one pull request with the listing, icon, screenshots and source repository; rumahl signs it after review, in CI or on the signing machine.</p>
             </div>
           </li>
           <li>

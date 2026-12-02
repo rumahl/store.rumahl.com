@@ -9,6 +9,7 @@ import {AppListCard} from "@/components/AppListCard";
 import {InstallDialog} from "@/components/InstallDialog";
 import {allCatalogApps, findApp, getCatalog} from "@/lib/catalog";
 import {publisherHref, publisherKey} from "@/lib/publishers";
+import {SignedBadge} from "@/components/SignedBadge";
 import {runtimeLabel} from "@/lib/editorial";
 import {categoryHref} from "@/lib/taxonomy";
 
@@ -53,6 +54,7 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
             <div className="store-app-head__eyebrow">
               <span>{app.categories[0] ?? "App"}</span>
               {app.showcase ? <><span>·</span><span className="store-app-head__example">Example</span></> : null}
+              {!app.showcase ? <><span>·</span><SignedBadge signed={app.signed} /></> : null}
               {app.fullAccess ? <><span>·</span><span className="store-app-head__warning">Full system access</span></> : null}
             </div>
             <h1>{app.title}</h1>
@@ -75,9 +77,9 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
         <div><dt>Version</dt><dd>{app.showcase ? "Not verified" : app.version}</dd></div>
         <div><dt>Category</dt><dd>{category ? <Link href={categoryHref(category)}>{category}</Link> : "App"}</dd></div>
         <div><dt>Runtime</dt><dd>{app.showcase ? "Self-hosted" : runtimeLabel(app.runtime)}</dd></div>
-        <div><dt>Developer</dt><dd>{app.publisher || "—"}</dd></div>
+        <div><dt>Developer</dt><dd>{app.developer || app.publisher || "—"}</dd></div>
         <div><dt>Signed by</dt><dd>{publisherKey(app)
-          ? <Link href={publisherHref(publisherKey(app))}>{app.publisherId || app.publisher}</Link>
+          ? <Link href={publisherHref(publisherKey(app))}>{app.publisher || app.publisherId}</Link>
           : "—"}</dd></div>
         <div><dt>Maintained by</dt><dd>{app.submittedBy || "—"}</dd></div>
         <div><dt>{app.showcase ? "Listing" : "Compatibility"}</dt><dd>{app.showcase ? "Project example" : "rumahl OS"}</dd></div>

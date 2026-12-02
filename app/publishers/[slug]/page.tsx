@@ -3,7 +3,7 @@ import Link from "next/link";
 import {notFound} from "next/navigation";
 import {AppListCard} from "@/components/AppListCard";
 import {allCatalogApps, getCatalog} from "@/lib/catalog";
-import {publisherKey, publisherSlug} from "@/lib/publishers";
+import {publisherSlug} from "@/lib/publishers";
 
 export const dynamic = "force-dynamic";
 
@@ -16,12 +16,12 @@ async function resolvePublisher(slug: string) {
   const selected = byId.length
     ? byId
     : apps.filter((app) => app.publisher && publisherSlug(app.publisher) === slug);
-  const name = selected[0]?.publisherId || selected[0]?.publisher || "";
-  // Only show a display name when every listing under this identity agrees;
-  // a packaging publisher covers several upstream projects.
+  const identity = selected[0]?.publisherId || selected[0]?.publisher || "";
+  // Only show a display name when every listing under this identity agrees.
   const displays = [...new Set(selected.map((app) => app.publisher).filter(Boolean))];
   const display = displays.length === 1 ? displays[0] : "";
-  return {catalog, apps: selected, name, display};
+  const name = display || identity;
+  return {catalog, apps: selected, name, identity};
 }
 
 export async function generateMetadata({params}: {params: Promise<{slug: string}>}): Promise<Metadata> {
@@ -34,10 +34,9 @@ export async function generateMetadata({params}: {params: Promise<{slug: string}
 
 export default async function PublisherPage({params}: {params: Promise<{slug: string}>}) {
   const {slug} = await params;
-  const {apps, name, display} = await resolvePublisher(decodeURIComponent(slug));
+  const {apps, name, identity} = await resolvePublisher(decodeURIComponent(slug));
   if (!apps.length) notFound();
   const installable = apps.filter((app) => !app.showcase).length;
-  const publisherKeyUsed = publisherKey(apps[0]);
   return <>
     <nav className="store-breadcrumb" aria-label="Breadcrumb">
       <Link href="/">Store</Link><span>/</span><Link href="/apps">Apps</Link><span>/</span><span>{name}</span>
@@ -46,7 +45,7 @@ export default async function PublisherPage({params}: {params: Promise<{slug: st
       <span className="store-eyebrow">Signed by</span>
       <h1>{name}</h1>
       <p>{apps.length} {apps.length === 1 ? "listing" : "listings"}{installable ? `, ${installable} installable in rumahl OS` : ""}.</p>
-      {display && display !== name ? <p className="store-fineprint">Catalog name: {display}. Publisher ID: <code>{publisherKeyUsed}</code>.</p> : null}
+      {identity && identity !== name ? <p className="store-fineprint">Publisher ID: <code>{identity}</code>.</p> : null}
     </section>
     <section className="store-section store-section--tight">
       <div className="store-app-list-grid">
