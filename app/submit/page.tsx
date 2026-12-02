@@ -27,7 +27,7 @@ export default function SubmitPage() {
         <p>Web, container or native. The listing needs a package source, an accurate upstream developer and a build a reviewer can install. rumahl signs curated packages after review, in CI or on the signing machine.</p>
         <ul className="store-feature-list">
           <li>A stable app ID and an accurate upstream developer</li>
-          <li>Curated apps are signed by rumahl; no submitter key is needed</li>
+          <li>Curated apps are signed by rumahl; no submitter key is needed. Unsigned packages are allowed and marked in the store.</li>
           <li>A build a reviewer can install and verify</li>
           <li>Icon, real screenshots, summary and up to six categories</li>
           <li>Runtime, permissions and a public source or package URL</li>

@@ -1208,3 +1208,9 @@ body:has(.rwds-dialog[open], .store-lightbox[open]) { overflow: hidden; }
 .signed-badge svg { flex: none; }
 .signed-badge--unsigned { color: var(--amber, #c77d00); }
 .store-app-head__eyebrow .signed-badge { text-transform: none; font-size: 11px; letter-spacing: 0; }
+
+/* Developer and maintainer links on an app page. */
+.store-maintainer-github { margin-left: 8px; color: var(--store-muted); font-size: 11px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.store-unsigned { color: var(--amber, #c77d00); font-weight: 650; }
+.store-unsigned-consent { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; font-size: 12px; line-height: 1.4; }
+.store-unsigned-consent input { margin-top: 2px; }

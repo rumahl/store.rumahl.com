@@ -9,6 +9,7 @@ import {AppListCard} from "@/components/AppListCard";
 import {InstallDialog} from "@/components/InstallDialog";
 import {allCatalogApps, findApp, getCatalog} from "@/lib/catalog";
 import {publisherHref, publisherKey} from "@/lib/publishers";
+import {developerHref, githubProfile, maintainerHref, maintainerLogin} from "@/lib/people";
 import {SignedBadge} from "@/components/SignedBadge";
 import {runtimeLabel} from "@/lib/editorial";
 import {categoryHref} from "@/lib/taxonomy";
@@ -77,11 +78,17 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
         <div><dt>Version</dt><dd>{app.showcase ? "Not verified" : app.version}</dd></div>
         <div><dt>Category</dt><dd>{category ? <Link href={categoryHref(category)}>{category}</Link> : "App"}</dd></div>
         <div><dt>Runtime</dt><dd>{app.showcase ? "Self-hosted" : runtimeLabel(app.runtime)}</dd></div>
-        <div><dt>Developer</dt><dd>{app.developer || app.publisher || "—"}</dd></div>
-        <div><dt>Signed by</dt><dd>{publisherKey(app)
-          ? <Link href={publisherHref(publisherKey(app))}>{app.publisher || app.publisherId}</Link>
+        <div><dt>Developer</dt><dd>{app.developer || app.publisher
+          ? <Link href={developerHref(app.developer || app.publisher)}>{app.developer || app.publisher}</Link>
           : "—"}</dd></div>
-        <div><dt>Maintained by</dt><dd>{app.submittedBy || "—"}</dd></div>
+        <div><dt>Signed by</dt><dd>{app.signed && publisherKey(app)
+          ? <Link href={publisherHref(publisherKey(app))}>{app.publisher || app.publisherId}</Link>
+          : <span className="store-unsigned">{app.signed ? "—" : "Unsigned package"}</span>}</dd></div>
+        <div><dt>Maintained by</dt><dd>{app.submittedBy
+          ? <><Link href={maintainerHref(app.submittedBy)}>@{app.submittedBy}</Link>{maintainerLogin(app.submittedBy)
+            ? <a className="store-maintainer-github" href={githubProfile(app.submittedBy)} target="_blank" rel="noreferrer noopener" aria-label={`@${app.submittedBy} on GitHub`}>GitHub</a>
+            : null}</>
+          : "—"}</dd></div>
         <div><dt>{app.showcase ? "Listing" : "Compatibility"}</dt><dd>{app.showcase ? "Project example" : "rumahl OS"}</dd></div>
       </dl>
 
