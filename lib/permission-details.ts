@@ -9,19 +9,6 @@ export interface PermissionDetail {
 }
 
 const DETAILS: Record<string, Omit<PermissionDetail, "id">> = {
-  "com.rumahl.os.network": {
-    title: "Network access",
-    summary: "The OS performs HTTP(S) requests for this app to origins you approve for this installation.",
-    can: [
-      "Reach local services and websites you explicitly allow.",
-      "Send requests through the platform bridge with the app's identity.",
-    ],
-    cannot: [
-      "Open raw sockets or read cookies, tokens or the secret plaintext.",
-      "Reach origins you did not approve.",
-      "Read another app's traffic or data.",
-    ],
-  },
   "com.rumahl.os.settings": {
     title: "App settings",
     summary: "The app can read and write its own manifest settings for this installation.",
@@ -99,9 +86,105 @@ const DETAILS: Record<string, Omit<PermissionDetail, "id">> = {
   },
 };
 
-export function permissionDetail(id: string): PermissionDetail {
+const NETWORK: Record<string, Record<string, Omit<PermissionDetail, "id">>> = {
+  web: {
+    "com.rumahl.os.network": {
+      title: "Network access",
+      summary: "The OS performs HTTP(S) requests for this app to origins you approve for this installation. Nothing connects directly.",
+      can: [
+        "Reach websites and local services you explicitly allow.",
+        "Send requests through the platform broker with the app's identity.",
+      ],
+      cannot: [
+        "Open raw sockets, scan the network or read cookies, tokens or secret plaintext.",
+        "Reach an origin you did not approve.",
+        "Read another app's traffic or data.",
+      ],
+    },
+    "com.rumahl.os.network.internet": {
+      title: "Internet access",
+      summary: "Brokered HTTP(S) to public origins you approve. Private, link-local and multicast addresses are always refused.",
+      can: ["Call public websites and APIs you allow."],
+      cannot: [
+        "Reach LAN devices, the router or a local service.",
+        "Resolve a public name to a private address and connect to it.",
+      ],
+    },
+    "com.rumahl.os.network.local": {
+      title: "Local network access",
+      summary: "Brokered HTTP(S) to private and loopback origins you approve. Public internet origins are refused.",
+      can: ["Reach the local services and devices you allow."],
+      cannot: [
+        "Call public internet origins.",
+        "Scan the network or open raw sockets.",
+      ],
+    },
+  },
+  native: {
+    "com.rumahl.os.network": {
+      title: "Full network access",
+      summary: "Native apps share the host network namespace, so the OS cannot bound their destinations. Only enable native apps you trust.",
+      can: [
+        "Reach LAN devices, internet hosts and other apps' container addresses.",
+        "Use any protocol the host can route.",
+      ],
+      cannot: [
+        "Read host files or secrets outside the native sandbox.",
+        "Ask for a narrower network scope; native apps are all-or-nothing.",
+      ],
+    },
+  },
+  container: {
+    "com.rumahl.os.network": {
+      title: "Full network access",
+      summary: "The container gets a normal bridge network: LAN and internet, not a brokered origin list.",
+      can: [
+        "Reach LAN devices and internet hosts the platform can route to.",
+        "Use protocols that need raw sockets, multicast or non-HTTP ports.",
+      ],
+      cannot: [
+        "Read host files, devices or secrets outside its sandbox.",
+        "Reach another app's container network.",
+      ],
+    },
+    "com.rumahl.os.network.internet": {
+      title: "Internet only",
+      summary: "The container gets a bridge network, but the host firewall drops private, link-local and multicast destinations.",
+      can: ["Reach public internet hosts with any protocol."],
+      cannot: [
+        "Reach the router, LAN devices or local services.",
+        "Use mDNS or other local discovery.",
+      ],
+    },
+    "com.rumahl.os.network.local": {
+      title: "Local network only",
+      summary: "The container gets a bridge network, but the host firewall drops public internet destinations.",
+      can: [
+        "Reach LAN devices, local services and mDNS discovery.",
+        "Use protocols that need raw sockets on the local network.",
+      ],
+      cannot: [
+        "Reach internet hosts or public DNS.",
+        "Download packages or call a cloud API.",
+      ],
+    },
+  },
+};
+
+function runtimeKey(runtime: string): "web" | "container" | "native" {
+  if (runtime === "container" || runtime === "native") return runtime;
+  return "web";
+}
+
+export function permissionDetail(id: string, runtime = "web"): PermissionDetail {
+  const network = NETWORK[runtimeKey(runtime)][id];
+  if (network) return {id, ...network};
   const detail = DETAILS[id];
   if (detail) return {id, ...detail};
+  // A scoped network id without a known runtime still gets the honest
+  // container description: that is the broader of the two.
+  const fallback = NETWORK.container[id] ?? NETWORK.web[id];
+  if (fallback) return {id, ...fallback};
   return {
     id,
     title: permissionLabel(id),

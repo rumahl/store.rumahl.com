@@ -116,7 +116,7 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
               : <p>{(prose.join(" ") || app.summary || "No description was provided by the publisher.")}</p>}
           </section>
 
-          <PermissionCards permissions={app.permissions} />
+          <PermissionCards permissions={app.permissions} runtime={app.runtime} />
           <AppTechnicalDetails app={app} />
         </div>
 

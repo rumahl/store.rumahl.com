@@ -1232,3 +1232,9 @@ body:has(.rwds-dialog[open], .store-lightbox[open]) { overflow: hidden; }
 .permission-card__label--can { color: var(--green, #2f9e62); }
 .permission-card__label--cannot { color: var(--amber, #c77d00); }
 .permission-card ul { display: grid; gap: 3px; margin: 0; padding-left: 16px; color: var(--store-muted); font-size: 12px; line-height: 1.45; }
+
+.store-section-head-inline { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+
+/* Runtime label above a permission card on the catalog page. */
+.permission-slot { display: grid; gap: 6px; align-content: start; }
+.permission-slot__label { color: var(--store-muted); font-size: 11px; font-weight: 650; letter-spacing: .02em; }

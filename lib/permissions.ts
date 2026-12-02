@@ -4,9 +4,11 @@
  */
 const LABELS: Record<string, string> = {
   "com.rumahl.os.network": "Network access",
+  "com.rumahl.os.network.internet": "Internet access",
+  "com.rumahl.os.network.local": "Local network access",
   "com.rumahl.os.capabilities": "App capabilities",
   "com.rumahl.os.notification": "Notifications",
-  "com.rumahl.os.settings": "System settings",
+  "com.rumahl.os.settings": "App settings",
   "com.rumahl.os.theme": "Theme and appearance",
   "com.rumahl.os.warnings": "Weather warnings",
   "com.rumahl.os.window": "Window controls",

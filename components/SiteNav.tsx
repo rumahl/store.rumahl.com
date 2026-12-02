@@ -7,6 +7,7 @@ export const navItems = [
   {href: "/", label: "Discover"},
   {href: "/apps", label: "Apps"},
   {href: "/themes", label: "Themes"},
+  {href: "/permissions", label: "Permissions"},
   {href: "/submit", label: "Submit"},
 ] as const;
 
