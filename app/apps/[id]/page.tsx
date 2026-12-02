@@ -12,6 +12,7 @@ import {allCatalogApps, findApp, getCatalog} from "@/lib/catalog";
 import {publisherHref, publisherKey} from "@/lib/publishers";
 import {developerHref, githubProfile, maintainerHref, maintainerLogin} from "@/lib/people";
 import {SignedBadge} from "@/components/SignedBadge";
+import {VerifiedBadge} from "@/components/VerifiedBadge";
 import {runtimeLabel} from "@/lib/editorial";
 import {categoryHref} from "@/lib/taxonomy";
 
@@ -80,7 +81,7 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
         <div><dt>Category</dt><dd>{category ? <Link href={categoryHref(category)}>{category}</Link> : "App"}</dd></div>
         <div><dt>Runtime</dt><dd>{app.showcase ? "Self-hosted" : runtimeLabel(app.runtime)}</dd></div>
         <div><dt>Developer</dt><dd>{app.developer || app.publisher
-          ? <><Link href={developerHref(app.developer || app.publisher)}>{app.developer || app.publisher}</Link>{app.developerVerified ? <span className="developer-verified" title="GitHub account verified">✓</span> : null}</>
+          ? <><Link href={developerHref(app.developer || app.publisher)}>{app.developer || app.publisher}</Link>{app.developerVerified ? <VerifiedBadge short /> : null}</>
           : "—"}</dd></div>
         <div><dt>Signature</dt><dd>{app.signed && publisherKey(app)
           ? <>Signed by <Link href={publisherHref(publisherKey(app))}>{app.publisher || app.publisherId}</Link></>

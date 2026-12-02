@@ -4,6 +4,7 @@ import {notFound} from "next/navigation";
 import {AppListCard} from "@/components/AppListCard";
 import {allCatalogApps, getCatalog} from "@/lib/catalog";
 import {developerSlug} from "@/lib/people";
+import {VerifiedBadge} from "@/components/VerifiedBadge";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +40,7 @@ export default async function DeveloperPage({params}: {params: Promise<{slug: st
       <span className="store-eyebrow">Developer</span>
       <h1>{name}</h1>
       <p>{apps.length} {apps.length === 1 ? "listing" : "listings"}{installable ? `, ${installable} installable in rumahl OS` : ""}.</p>
-      {verified ? <p className="developer-verified"><span aria-hidden="true">✓</span> GitHub account verified{verified.org ? ` · member of ${verified.org}` : ""}.</p> : null}
+      {verified ? <p className="store-verified-line"><VerifiedBadge org={verified.org} /></p> : null}
       <div className="store-page-actions">
         {github ? <a className="rwds-button" data-variant="secondary" href={`https://github.com/${encodeURIComponent(github)}`} target="_blank" rel="noreferrer noopener">GitHub profile</a> : null}
         {verified?.org ? <a className="store-section-link" href={`https://github.com/${encodeURIComponent(verified.org)}`} target="_blank" rel="noreferrer noopener">{verified.org} on GitHub</a> : null}
