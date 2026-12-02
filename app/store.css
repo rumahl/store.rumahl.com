@@ -1218,3 +1218,17 @@ body:has(.rwds-dialog[open], .store-lightbox[open]) { overflow: hidden; }
 /* GitHub-verified developer identity (CLI annotation, not a certification). */
 .developer-verified { color: var(--green, #2f9e62); font-size: 12px; font-weight: 650; }
 .store-app-metadata .developer-verified { margin-left: 6px; }
+
+/* One explanation card per declared permission. */
+.store-section-lead { max-width: 72ch; margin: -4px 0 16px; color: var(--store-muted); font-size: 13px; line-height: 1.6; }
+.permission-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.permission-card { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--store-line, rgba(127, 127, 127, .22)); border-radius: 14px; background: var(--store-highlight); }
+.permission-card__head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.permission-card__head strong { font-size: 14px; }
+.permission-card__head code { color: var(--store-muted); font-size: 10.5px; overflow-wrap: anywhere; }
+.permission-card > p { margin: 0; color: var(--store-muted); font-size: 12.5px; line-height: 1.5; }
+.permission-card__columns { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.permission-card__label { display: inline-block; margin-bottom: 4px; font-size: 10px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+.permission-card__label--can { color: var(--green, #2f9e62); }
+.permission-card__label--cannot { color: var(--amber, #c77d00); }
+.permission-card ul { display: grid; gap: 3px; margin: 0; padding-left: 16px; color: var(--store-muted); font-size: 12px; line-height: 1.45; }

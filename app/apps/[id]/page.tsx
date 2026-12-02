@@ -4,6 +4,7 @@ import {notFound} from "next/navigation";
 import {AppIcon} from "@/components/AppIcon";
 import {AppGallery} from "@/components/AppGallery";
 import {AppTechnicalDetails} from "@/components/AppTechnicalDetails";
+import {PermissionCards} from "@/components/PermissionCards";
 import {AppVersionHistory} from "@/components/AppVersionHistory";
 import {AppListCard} from "@/components/AppListCard";
 import {InstallDialog} from "@/components/InstallDialog";
@@ -81,9 +82,9 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
         <div><dt>Developer</dt><dd>{app.developer || app.publisher
           ? <><Link href={developerHref(app.developer || app.publisher)}>{app.developer || app.publisher}</Link>{app.developerVerified ? <span className="developer-verified" title="GitHub account verified">✓</span> : null}</>
           : "—"}</dd></div>
-        <div><dt>Signed by</dt><dd>{app.signed && publisherKey(app)
-          ? <Link href={publisherHref(publisherKey(app))}>{app.publisher || app.publisherId}</Link>
-          : <span className="store-unsigned">{app.signed ? "—" : "Unsigned package"}</span>}</dd></div>
+        <div><dt>Signature</dt><dd>{app.signed && publisherKey(app)
+          ? <>Signed by <Link href={publisherHref(publisherKey(app))}>{app.publisher || app.publisherId}</Link></>
+          : <span className="store-unsigned">Unsigned package</span>}</dd></div>
         <div><dt>Maintained by</dt><dd>{app.submittedBy
           ? <><Link href={maintainerHref(app.submittedBy)}>@{app.submittedBy}</Link>{maintainerLogin(app.submittedBy)
             ? <a className="store-maintainer-github" href={githubProfile(app.submittedBy)} target="_blank" rel="noreferrer noopener" aria-label={`@${app.submittedBy} on GitHub`}>GitHub</a>
@@ -115,6 +116,7 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
               : <p>{(prose.join(" ") || app.summary || "No description was provided by the publisher.")}</p>}
           </section>
 
+          <PermissionCards permissions={app.permissions} />
           <AppTechnicalDetails app={app} />
         </div>
 
