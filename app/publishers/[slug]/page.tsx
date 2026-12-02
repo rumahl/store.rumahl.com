@@ -43,7 +43,7 @@ export default async function PublisherPage({params}: {params: Promise<{slug: st
       <Link href="/">Store</Link><span>/</span><Link href="/apps">Apps</Link><span>/</span><span>{name}</span>
     </nav>
     <section className="store-page-head store-page-head--publisher">
-      <span className="store-eyebrow">Publisher</span>
+      <span className="store-eyebrow">Signed by</span>
       <h1>{name}</h1>
       <p>{apps.length} {apps.length === 1 ? "listing" : "listings"}{installable ? `, ${installable} installable in rumahl OS` : ""}.</p>
       {display && display !== name ? <p className="store-fineprint">Catalog name: {display}. Publisher ID: <code>{publisherKeyUsed}</code>.</p> : null}

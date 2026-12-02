@@ -76,10 +76,10 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
         <div><dt>Category</dt><dd>{category ? <Link href={categoryHref(category)}>{category}</Link> : "App"}</dd></div>
         <div><dt>Runtime</dt><dd>{app.showcase ? "Self-hosted" : runtimeLabel(app.runtime)}</dd></div>
         <div><dt>Developer</dt><dd>{app.publisher || "—"}</dd></div>
-        <div><dt>Publisher</dt><dd>{publisherKey(app)
+        <div><dt>Signed by</dt><dd>{publisherKey(app)
           ? <Link href={publisherHref(publisherKey(app))}>{app.publisherId || app.publisher}</Link>
           : "—"}</dd></div>
-        <div><dt>Submitted by</dt><dd>{app.submittedBy || "—"}</dd></div>
+        <div><dt>Maintained by</dt><dd>{app.submittedBy || "—"}</dd></div>
         <div><dt>{app.showcase ? "Listing" : "Compatibility"}</dt><dd>{app.showcase ? "Project example" : "rumahl OS"}</dd></div>
       </dl>
 

@@ -24,11 +24,11 @@ export default function SubmitPage() {
       <article className="store-submit-card">
         <span className="store-eyebrow">01 · App</span>
         <h2>Submit an app</h2>
-        <p>Web, container or native. The listing needs a signed manifest, a publisher key and a build a reviewer can install.</p>
+        <p>Web, container or native. The listing needs a package source, an accurate upstream developer and a build a reviewer can install. rumahl signs curated packages after review.</p>
         <ul className="store-feature-list">
-          <li>A stable app ID and a publisher identity in the trust store</li>
-          <li>A signing key ID from the key guide, with its public key in the trust store</li>
-          <li>A signed release in an immutable version directory</li>
+          <li>A stable app ID and an accurate upstream developer</li>
+          <li>Curated apps are signed by rumahl; no submitter key is needed</li>
+          <li>A build a reviewer can install and verify</li>
           <li>Icon, real screenshots, summary and up to six categories</li>
           <li>Runtime, permissions and a public source or package URL</li>
         </ul>
@@ -69,8 +69,8 @@ export default function SubmitPage() {
           <li>
             <span>02</span>
             <div>
-              <strong>Submit the signed release</strong>
-              <p>A listed app can be imported automatically from its signed release. A new app needs one pull request with the listing, icon, screenshots, public key and source repository.</p>
+              <strong>Submit the package</strong>
+              <p>A listed app can be imported automatically from its store-signed release. A new app needs one pull request with the listing, icon, screenshots and source repository; a maintainer signs it after review.</p>
             </div>
           </li>
           <li>
@@ -81,7 +81,7 @@ export default function SubmitPage() {
             </div>
           </li>
         </ol>
-        <p className="store-fineprint">Already listed? Publishing a new signed release updates the catalog automatically through the app repository's release dispatch; the storefront needs no deployment. Apps without that workflow can open an issue for each new version.</p>
+        <p className="store-fineprint">Already listed? Once the store signs a new release, the catalog updates automatically through the release dispatch; the storefront needs no deployment. Apps without that workflow can open an issue for each new version.</p>
         <div className="store-warning">
           <strong>Issues and pull requests are public.</strong>
           <p>Never paste private keys, signing seeds, tokens or user data. Report a vulnerability through <a href="https://rumahl.com/security">rumahl.com/security</a> instead of a public issue.</p>
@@ -91,7 +91,7 @@ export default function SubmitPage() {
       <section aria-labelledby="submit-review-title">
         <SectionHead id="submit-review-title" kicker="Review" title="What a maintainer checks." />
         <ul className="store-feature-list">
-          <li>Publisher identity and the signing key in the public trust store</li>
+          <li>The upstream developer, submitter and (for curated apps) the store signing identity</li>
           <li>The signed manifest and every digest in the release</li>
           <li>Listing copy, icon, screenshots and categories against the package</li>
           <li>Runtime, permission surface and the install test in rumahl OS</li>
