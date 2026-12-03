@@ -5,7 +5,7 @@ export function PermissionCard({id, runtime = "web"}: {id: string; runtime?: str
   return <article className="permission-card">
     <header className="permission-card__head">
       <strong>{detail.title}</strong>
-      <code>{id}</code>
+      {detail.id !== detail.title ? <code>{detail.id}</code> : null}
     </header>
     <p>{detail.summary}</p>
     <div className="permission-card__columns">

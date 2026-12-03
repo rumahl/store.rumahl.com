@@ -1251,3 +1251,41 @@ body:has(.rwds-dialog[open], .store-lightbox[open]) { overflow: hidden; }
 /* Runtime label above a permission card on the catalog page. */
 .permission-slot { display: grid; gap: 6px; align-content: start; }
 .permission-slot__label { color: var(--store-muted); font-size: 11px; font-weight: 650; letter-spacing: .02em; }
+
+
+/* Permission catalog: one compact network matrix plus grouped cards. */
+.store-page-head--permissions { padding-bottom: 4px; }
+.permission-catalog { width: min(100%, var(--store-max)); margin-inline: auto; padding: 10px var(--store-pad) clamp(40px, 6vw, 74px); }
+.permission-count { color: var(--store-muted); font-size: 12px; }
+.permission-count strong { color: inherit; }
+.permission-jump { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+.permission-jump a {
+  padding: 6px 11px;
+  border: 1px solid var(--store-line, rgba(127, 127, 127, .22));
+  border-radius: 999px;
+  background: var(--store-highlight);
+  color: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.permission-jump a:hover { border-color: var(--store-accent, currentColor); }
+.permission-section { margin-top: 34px; }
+.permission-section__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.permission-section__head h2 { margin: 0; }
+.permission-section__count { color: var(--store-muted); font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.permission-section__lead { max-width: 78ch; margin: 4px 0 14px; color: var(--store-muted); font-size: 13px; line-height: 1.6; }
+.permission-section__note { max-width: 78ch; margin: 10px 0 0; color: var(--store-muted); font-size: 12px; line-height: 1.5; }
+.permission-matrix-wrap { overflow-x: auto; border: 1px solid var(--store-line, rgba(127, 127, 127, .22)); border-radius: 16px; background: var(--store-highlight); }
+.permission-matrix { width: 100%; min-width: 680px; border-collapse: collapse; }
+.permission-matrix th, .permission-matrix td { padding: 13px 15px; text-align: left; vertical-align: top; border-top: 1px solid var(--store-line, rgba(127, 127, 127, .16)); }
+.permission-matrix thead th { border-top: 0; color: var(--store-muted); font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.permission-matrix tbody th { min-width: 205px; font-size: 13px; }
+.permission-matrix tbody th strong { display: block; }
+.permission-matrix tbody td { color: var(--store-muted); font-size: 12.5px; line-height: 1.5; }
+.permission-matrix code { display: block; margin-top: 4px; color: var(--store-muted); font-size: 10.5px; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .permission-jump { gap: 6px; }
+  .permission-section { margin-top: 26px; }
+  .permission-section__head { align-items: flex-start; flex-direction: column; gap: 2px; }
+}
