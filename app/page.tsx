@@ -19,10 +19,11 @@ export default async function HomePage() {
   const allApps = allCatalogApps(catalog);
   const themes = catalog.themes.slice(0, 3);
   const heroImage = hero.image;
-  const coverApp = heroImage ? allApps.find((app) => app.screenshots.includes(heroImage)) : undefined;
+  const coverApp = heroImage ? allApps.find((app) => !app.showcase && app.screenshots.includes(heroImage)) : undefined;
   const today = new Date();
   const editorialOrder = [...new Set([...featuredApps, ...allApps])];
-  const illustratedApps = editorialOrder.filter((app) => app.screenshots.length);
+  // Upcoming releases stay in their own section; never in the top spotlight.
+  const illustratedApps = editorialOrder.filter((app) => !app.showcase && app.screenshots.length);
   const daily = dailyDiscovery(illustratedApps.length ? illustratedApps : editorialOrder, today);
   const spotlightApps = daily.apps.slice(0, 6);
   const previewApps = [...daily.apps.slice(3), ...daily.apps.slice(0, 3)]

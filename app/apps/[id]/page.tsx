@@ -8,6 +8,8 @@ import {PermissionCards} from "@/components/PermissionCards";
 import {AppVersionHistory} from "@/components/AppVersionHistory";
 import {AppListCard} from "@/components/AppListCard";
 import {InstallDialog} from "@/components/InstallDialog";
+import {ReportDialog} from "@/components/ReportDialog";
+import {UpcomingAvailability} from "@/components/UpcomingAvailability";
 import {UpcomingReleaseButton} from "@/components/UpcomingReleaseButton";
 import {availabilityLabel, releaseDateLabel} from "@/lib/upcoming";
 import {allCatalogApps, findApp, getCatalog} from "@/lib/catalog";
@@ -67,8 +69,9 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
           </div>
           <div className="store-app-head__actions">
             {app.showcase
-              ? <UpcomingReleaseButton availableAt={app.availableAt} note={app.availabilityNote} />
+              ? <UpcomingReleaseButton />
               : <InstallDialog appId={app.id} appTitle={app.title} />}
+            <ReportDialog app={app} />
           </div>
         </div>
       </header>
@@ -82,9 +85,7 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
         {!app.showcase ? <div><dt>Version</dt><dd>{app.version}</dd></div> : null}
         <div><dt>Category</dt><dd>{category ? <Link href={categoryHref(category)}>{category}</Link> : "App"}</dd></div>
         {app.showcase
-          ? <div><dt>Availability</dt><dd>{app.availableAt
-              ? <time dateTime={app.availableAt}>{releaseDateLabel(app.availableAt)}</time>
-              : availabilityLabel(null, app.availabilityNote)}</dd></div>
+          ? <div><dt>Availability</dt><dd><UpcomingAvailability availableAt={app.availableAt} note={app.availabilityNote} /></dd></div>
           : <div><dt>Runtime</dt><dd>{runtimeLabel(app.runtime)}</dd></div>}
         <div><dt>Developer</dt><dd>{app.developer || app.publisher
           ? <><Link href={developerHref(app.developer || app.publisher)}>{app.developer || app.publisher}</Link>{app.developerVerified ? <VerifiedBadge short /> : null}</>
@@ -97,7 +98,7 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
             ? <a className="store-maintainer-github" href={githubProfile(app.submittedBy)} target="_blank" rel="noreferrer noopener" aria-label={`@${app.submittedBy} on GitHub`}>GitHub</a>
             : null}</>
           : "—"}</dd></div>
-        <div><dt>{app.showcase ? "Listing" : "Compatibility"}</dt><dd>{app.showcase ? "Upcoming release" : "rumahl OS"}</dd></div>
+        <div><dt>{app.showcase ? "Status" : "Compatibility"}</dt><dd>{app.showcase ? "Upcoming release" : "rumahl OS"}</dd></div>
       </dl>
 
       {app.screenshots.length
@@ -139,7 +140,7 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
                 : <div><dt>Lifecycle</dt><dd>{app.lifecycle === "always-on" ? "Always on" : "On demand"}</dd></div>}
               <div><dt>{app.showcase ? "Website" : "Source code"}</dt><dd><a href={projectUrl} rel="noreferrer">Open project ↗</a></dd></div>
               {!app.showcase ? <div><dt>Package</dt><dd><a href={app.packageUrl} rel="noreferrer">Open package JSON ↗</a></dd></div> : null}
-              <div><dt>{app.showcase ? "Listing ID" : "App ID"}</dt><dd><code>{app.id}</code></dd></div>
+              <div><dt>App ID</dt><dd><code>{app.id}</code></dd></div>
             </dl>
           </div>
 
@@ -149,6 +150,14 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
           </div>
         </aside>
       </div>
+
+      <section className="store-report-strip">
+        <div>
+          <strong>Something wrong with this app?</strong>
+          <p>Report a misleading app, a policy problem or an install that does not work.</p>
+        </div>
+        <ReportDialog app={app} />
+      </section>
 
       {related.length ? <section className="store-related">
         <div className="store-section-head"><div><span className="store-eyebrow">More</span><h2>Related apps</h2></div><Link href="/apps" className="store-section-link">See all <span aria-hidden="true">→</span></Link></div>

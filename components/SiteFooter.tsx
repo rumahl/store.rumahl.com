@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {BrandLogo} from "@/components/BrandLogo";
+import {ReportDialog} from "@/components/ReportDialog";
 
 export function SiteFooter() {
   return <footer className="store-footer">
@@ -30,6 +31,7 @@ export function SiteFooter() {
           <a href="https://rumahl.dev/docs/certification/">Signatures & trust</a>
           <a href="https://rumahl.dev/docs/review/">Review & release</a>
           <a href="https://rumahl.com/security">Security</a>
+          <ReportDialog variant="footer" />
           <a href="https://www.rumahl.com/legal/impressum">Imprint</a>
           <a href="https://www.rumahl.com/legal/privacy">Privacy</a>
           <a href="https://www.rumahl.com/legal/rumahlos/privacy">rumahl OS privacy</a>
