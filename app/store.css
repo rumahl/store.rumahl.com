@@ -1289,3 +1289,47 @@ body:has(.rwds-dialog[open], .store-lightbox[open]) { overflow: hidden; }
   .permission-section { margin-top: 26px; }
   .permission-section__head { align-items: flex-start; flex-direction: column; gap: 2px; }
 }
+
+/* Mobile store navigation: floating bottom button + bottom sheet. */
+.store-dock-toggle, .store-sheet-scrim, .store-mobile-sheet { display: none; }
+@keyframes store-sheet-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@media (max-width: 860px) {
+  .store-dock-toggle {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom));
+    transform: translateX(-50%); z-index: 80;
+    min-width: 132px; height: 46px; padding: 0 18px;
+    border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
+    border-radius: 999px; background: var(--surface); color: var(--foreground);
+    font-size: 13px; font-weight: 600;
+    box-shadow: 0 16px 40px color-mix(in srgb, #000 24%, transparent);
+  }
+  .store-dock-toggle svg { width: 18px; height: 18px; }
+  .store-sheet-scrim {
+    display: block; position: fixed; inset: 0; z-index: 60;
+    background: color-mix(in srgb, #081222 68%, transparent);
+  }
+  .store-mobile-sheet {
+    display: grid; position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 70;
+    max-height: 82svh; overflow-y: auto; overscroll-behavior: contain;
+    padding: 0 20px max(96px, calc(env(safe-area-inset-bottom) + 80px));
+    border-top: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
+    border-radius: 22px 22px 0 0;
+    background: var(--surface);
+    box-shadow: 0 -20px 60px color-mix(in srgb, #000 24%, transparent);
+    animation: store-sheet-in .24s var(--ease-out, cubic-bezier(.2,.7,.2,1));
+  }
+  .store-sheet-grab {
+    display: flex; align-items: center; justify-content: center;
+    height: 28px; cursor: grab; touch-action: none;
+  }
+  .store-sheet-grab::before {
+    content: ""; width: 38px; height: 4px; border-radius: 999px;
+    background: color-mix(in srgb, var(--foreground) 22%, transparent);
+  }
+  .store-sheet-grab:active { cursor: grabbing; }
+  .store-footer { padding-bottom: 96px; }
+}
+@media (min-width: 861px) {
+  .store-dock-toggle, .store-sheet-scrim, .store-mobile-sheet { display: none !important; }
+}
