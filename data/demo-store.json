@@ -4,7 +4,7 @@
   "description": "Signed apps and themes for rumahl OS. Public catalog, package storage and review workflow.",
   "apps": [
     {
-      "id": "app.adguardhome",
+      "id": "com.adguard.home.server",
       "title": "AdGuard Home",
       "version": "1.0.0",
       "summary": "Network-wide privacy protection for your home.",
@@ -12,7 +12,7 @@
       "releaseNotes": "",
       "publisher": "AdGuard",
       "submittedBy": "rumahl",
-      "packageUrl": "/demo/packages/app.adguardhome/1.0.0.package.json",
+      "packageUrl": "/demo/packages/com.adguard.home.server/1.0.0.package.json",
       "sourceUrl": "https://adguard.com/adguard-home/overview.html",
       "categories": [
         "Networking",
@@ -27,14 +27,14 @@
       "fullAccess": false,
       "runtime": "container",
       "lifecycle": "always-on",
-      "iconUrl": "/demo/apps/app.adguardhome/assets/icon.png",
+      "iconUrl": "/demo/apps/com.adguard.home.server/assets/icon.png",
       "screenshots": [
-        "/demo/apps/app.adguardhome/assets/screenshot-1.webp",
-        "/demo/apps/app.adguardhome/assets/screenshot-2.webp"
+        "/demo/apps/com.adguard.home.server/assets/screenshot-1.webp",
+        "/demo/apps/com.adguard.home.server/assets/screenshot-2.webp"
       ]
     },
     {
-      "id": "app.hermesagent",
+      "id": "com.nousresearch.hermes.server",
       "title": "Hermes Agent",
       "version": "0.23.5",
       "summary": "A self-hosted AI agent with memory and skills.",
@@ -42,7 +42,7 @@
       "releaseNotes": "",
       "publisher": "Nous Research",
       "submittedBy": "rumahl",
-      "packageUrl": "/demo/packages/app.hermesagent/0.23.5.package.json",
+      "packageUrl": "/demo/packages/com.nousresearch.hermes.server/0.23.5.package.json",
       "sourceUrl": "https://hermes-agent.nousresearch.com/",
       "categories": [
         "AI",
@@ -57,14 +57,14 @@
       "fullAccess": false,
       "runtime": "container",
       "lifecycle": "always-on",
-      "iconUrl": "/demo/apps/app.hermesagent/assets/icon.png",
+      "iconUrl": "/demo/apps/com.nousresearch.hermes.server/assets/icon.png",
       "screenshots": [
-        "/demo/apps/app.hermesagent/assets/screenshot-1.png",
-        "/demo/apps/app.hermesagent/assets/screenshot-2.png"
+        "/demo/apps/com.nousresearch.hermes.server/assets/screenshot-1.png",
+        "/demo/apps/com.nousresearch.hermes.server/assets/screenshot-2.png"
       ]
     },
     {
-      "id": "app.homeassistant",
+      "id": "io.home-assistant.app",
       "title": "Home Assistant",
       "version": "2026.11.3",
       "summary": "Local home automation for lights, sensors and services.",
@@ -72,7 +72,7 @@
       "releaseNotes": "",
       "publisher": "Home Assistant",
       "submittedBy": "rumahl",
-      "packageUrl": "/demo/packages/app.homeassistant/2026.11.3.package.json",
+      "packageUrl": "/demo/packages/io.home-assistant.app/2026.11.3.package.json",
       "sourceUrl": "https://www.home-assistant.io/",
       "categories": [
         "Automation",
@@ -88,14 +88,14 @@
       "runtime": "container",
       "lifecycle": "always-on",
       "screenshotAspect": "portrait",
-      "iconUrl": "/demo/apps/app.homeassistant/assets/icon.png",
+      "iconUrl": "/demo/apps/io.home-assistant.app/assets/icon.png",
       "screenshots": [
-        "/demo/apps/app.homeassistant/assets/screenshot-1.webp",
-        "/demo/apps/app.homeassistant/assets/screenshot-2.webp"
+        "/demo/apps/io.home-assistant.app/assets/screenshot-1.webp",
+        "/demo/apps/io.home-assistant.app/assets/screenshot-2.webp"
       ]
     },
     {
-      "id": "app.immich",
+      "id": "app.immich.server",
       "title": "Immich",
       "version": "3.4.2",
       "summary": "A private home for your photos and videos.",
@@ -103,7 +103,7 @@
       "releaseNotes": "",
       "publisher": "Immich",
       "submittedBy": "rumahl",
-      "packageUrl": "/demo/packages/app.immich/3.4.2.package.json",
+      "packageUrl": "/demo/packages/app.immich.server/3.4.2.package.json",
       "sourceUrl": "https://immich.app/",
       "categories": [
         "Files",
@@ -118,14 +118,14 @@
       "fullAccess": false,
       "runtime": "container",
       "lifecycle": "always-on",
-      "iconUrl": "/demo/apps/app.immich/assets/icon.png",
+      "iconUrl": "/demo/apps/app.immich.server/assets/icon.png",
       "screenshots": [
-        "/demo/apps/app.immich/assets/screenshot-1.webp",
-        "/demo/apps/app.immich/assets/screenshot-2.webp"
+        "/demo/apps/app.immich.server/assets/screenshot-1.webp",
+        "/demo/apps/app.immich.server/assets/screenshot-2.webp"
       ]
     },
     {
-      "id": "app.jellyfin",
+      "id": "org.jellyfin.server",
       "title": "Jellyfin",
       "version": "12.4.0",
       "summary": "Stream your films, shows, music and books from your own hardware.",
@@ -133,7 +133,7 @@
       "releaseNotes": "",
       "publisher": "Jellyfin",
       "submittedBy": "rumahl",
-      "packageUrl": "/demo/packages/app.jellyfin/12.4.0.package.json",
+      "packageUrl": "/demo/packages/org.jellyfin.server/12.4.0.package.json",
       "sourceUrl": "https://jellyfin.org/",
       "categories": [
         "Media"
@@ -147,16 +147,16 @@
       "fullAccess": false,
       "runtime": "container",
       "lifecycle": "always-on",
-      "iconUrl": "/demo/apps/app.jellyfin/assets/icon.png",
+      "iconUrl": "/demo/apps/org.jellyfin.server/assets/icon.png",
       "screenshots": [
-        "/demo/apps/app.jellyfin/assets/screenshot-1.webp",
-        "/demo/apps/app.jellyfin/assets/screenshot-2.webp",
-        "/demo/apps/app.jellyfin/assets/screenshot-3.webp",
-        "/demo/apps/app.jellyfin/assets/screenshot-4.webp"
+        "/demo/apps/org.jellyfin.server/assets/screenshot-1.webp",
+        "/demo/apps/org.jellyfin.server/assets/screenshot-2.webp",
+        "/demo/apps/org.jellyfin.server/assets/screenshot-3.webp",
+        "/demo/apps/org.jellyfin.server/assets/screenshot-4.webp"
       ]
     },
     {
-      "id": "app.nextcloud",
+      "id": "com.nextcloud.server",
       "title": "Nextcloud",
       "version": "35.0.3",
       "summary": "A self-hosted productivity platform for files, calendars and contacts.",
@@ -164,7 +164,7 @@
       "releaseNotes": "",
       "publisher": "Nextcloud GmbH",
       "submittedBy": "rumahl",
-      "packageUrl": "/demo/packages/app.nextcloud/35.0.3.package.json",
+      "packageUrl": "/demo/packages/com.nextcloud.server/35.0.3.package.json",
       "sourceUrl": "https://nextcloud.com/",
       "categories": [
         "Files",
@@ -179,15 +179,15 @@
       "fullAccess": false,
       "runtime": "container",
       "lifecycle": "always-on",
-      "iconUrl": "/demo/apps/app.nextcloud/assets/icon.png",
+      "iconUrl": "/demo/apps/com.nextcloud.server/assets/icon.png",
       "screenshots": [
-        "/demo/apps/app.nextcloud/assets/screenshot-1.webp",
-        "/demo/apps/app.nextcloud/assets/screenshot-2.webp",
-        "/demo/apps/app.nextcloud/assets/screenshot-3.webp"
+        "/demo/apps/com.nextcloud.server/assets/screenshot-1.webp",
+        "/demo/apps/com.nextcloud.server/assets/screenshot-2.webp",
+        "/demo/apps/com.nextcloud.server/assets/screenshot-3.webp"
       ]
     },
     {
-      "id": "app.nginxproxymanager",
+      "id": "com.nginxproxymanager.server",
       "title": "Nginx Proxy Manager",
       "version": "2.17.1",
       "summary": "Publish self-hosted services with managed TLS.",
@@ -195,7 +195,7 @@
       "releaseNotes": "",
       "publisher": "Nginx Proxy Manager",
       "submittedBy": "rumahl",
-      "packageUrl": "/demo/packages/app.nginxproxymanager/2.17.1.package.json",
+      "packageUrl": "/demo/packages/com.nginxproxymanager.server/2.17.1.package.json",
       "sourceUrl": "https://nginxproxymanager.com/",
       "categories": [
         "Networking",
@@ -210,14 +210,14 @@
       "fullAccess": false,
       "runtime": "container",
       "lifecycle": "always-on",
-      "iconUrl": "/demo/apps/app.nginxproxymanager/assets/icon.png",
+      "iconUrl": "/demo/apps/com.nginxproxymanager.server/assets/icon.png",
       "screenshots": [
-        "/demo/apps/app.nginxproxymanager/assets/screenshot-1.png",
-        "/demo/apps/app.nginxproxymanager/assets/screenshot-2.png"
+        "/demo/apps/com.nginxproxymanager.server/assets/screenshot-1.png",
+        "/demo/apps/com.nginxproxymanager.server/assets/screenshot-2.png"
       ]
     },
     {
-      "id": "app.ollama",
+      "id": "com.ollama.server",
       "title": "Ollama",
       "version": "0.40.19",
       "summary": "Run language models on your own hardware.",
@@ -225,7 +225,7 @@
       "releaseNotes": "",
       "publisher": "Ollama",
       "submittedBy": "rumahl",
-      "packageUrl": "/demo/packages/app.ollama/0.40.19.package.json",
+      "packageUrl": "/demo/packages/com.ollama.server/0.40.19.package.json",
       "sourceUrl": "https://ollama.com/",
       "categories": [
         "AI"
@@ -239,14 +239,14 @@
       "fullAccess": false,
       "runtime": "container",
       "lifecycle": "always-on",
-      "iconUrl": "/demo/apps/app.ollama/assets/icon.png",
+      "iconUrl": "/demo/apps/com.ollama.server/assets/icon.png",
       "screenshots": [
-        "/demo/apps/app.ollama/assets/screenshot-1.webp",
-        "/demo/apps/app.ollama/assets/screenshot-2.webp"
+        "/demo/apps/com.ollama.server/assets/screenshot-1.webp",
+        "/demo/apps/com.ollama.server/assets/screenshot-2.webp"
       ]
     },
     {
-      "id": "app.openwebui",
+      "id": "com.openwebui.app",
       "title": "Open WebUI",
       "version": "0.13.5",
       "summary": "A local-first chat workspace for your models.",
@@ -254,7 +254,7 @@
       "releaseNotes": "",
       "publisher": "Open WebUI",
       "submittedBy": "rumahl",
-      "packageUrl": "/demo/packages/app.openwebui/0.13.5.package.json",
+      "packageUrl": "/demo/packages/com.openwebui.app/0.13.5.package.json",
       "sourceUrl": "https://openwebui.com/",
       "categories": [
         "AI",
@@ -269,14 +269,14 @@
       "fullAccess": false,
       "runtime": "container",
       "lifecycle": "always-on",
-      "iconUrl": "/demo/apps/app.openwebui/assets/icon.png",
+      "iconUrl": "/demo/apps/com.openwebui.app/assets/icon.png",
       "screenshots": [
-        "/demo/apps/app.openwebui/assets/screenshot-1.webp",
-        "/demo/apps/app.openwebui/assets/screenshot-2.webp"
+        "/demo/apps/com.openwebui.app/assets/screenshot-1.webp",
+        "/demo/apps/com.openwebui.app/assets/screenshot-2.webp"
       ]
     },
     {
-      "id": "app.paperlessngx",
+      "id": "com.paperless-ngx.server",
       "title": "Paperless-ngx",
       "version": "3.5.1",
       "summary": "Organise and search your documents locally.",
@@ -284,7 +284,7 @@
       "releaseNotes": "",
       "publisher": "Paperless-ngx",
       "submittedBy": "rumahl",
-      "packageUrl": "/demo/packages/app.paperlessngx/3.5.1.package.json",
+      "packageUrl": "/demo/packages/com.paperless-ngx.server/3.5.1.package.json",
       "sourceUrl": "https://docs.paperless-ngx.com/",
       "categories": [
         "Productivity",
@@ -299,15 +299,15 @@
       "fullAccess": false,
       "runtime": "container",
       "lifecycle": "always-on",
-      "iconUrl": "/demo/apps/app.paperlessngx/assets/icon.png",
+      "iconUrl": "/demo/apps/com.paperless-ngx.server/assets/icon.png",
       "screenshots": [
-        "/demo/apps/app.paperlessngx/assets/screenshot-1.webp",
-        "/demo/apps/app.paperlessngx/assets/screenshot-2.webp",
-        "/demo/apps/app.paperlessngx/assets/screenshot-3.webp"
+        "/demo/apps/com.paperless-ngx.server/assets/screenshot-1.webp",
+        "/demo/apps/com.paperless-ngx.server/assets/screenshot-2.webp",
+        "/demo/apps/com.paperless-ngx.server/assets/screenshot-3.webp"
       ]
     },
     {
-      "id": "app.pihole",
+      "id": "net.pi-hole.server",
       "title": "Pi-hole",
       "version": "6.6.0",
       "summary": "Network-wide ad blocking and DNS control.",
@@ -315,7 +315,7 @@
       "releaseNotes": "",
       "publisher": "Pi-hole",
       "submittedBy": "rumahl",
-      "packageUrl": "/demo/packages/app.pihole/6.6.0.package.json",
+      "packageUrl": "/demo/packages/net.pi-hole.server/6.6.0.package.json",
       "sourceUrl": "https://pi-hole.net/",
       "categories": [
         "Networking",
@@ -330,14 +330,14 @@
       "fullAccess": false,
       "runtime": "container",
       "lifecycle": "always-on",
-      "iconUrl": "/demo/apps/app.pihole/assets/icon.png",
+      "iconUrl": "/demo/apps/net.pi-hole.server/assets/icon.png",
       "screenshots": [
-        "/demo/apps/app.pihole/assets/screenshot-1.png",
-        "/demo/apps/app.pihole/assets/screenshot-2.png"
+        "/demo/apps/net.pi-hole.server/assets/screenshot-1.png",
+        "/demo/apps/net.pi-hole.server/assets/screenshot-2.png"
       ]
     },
     {
-      "id": "app.tailscale",
+      "id": "com.tailscale.server",
       "title": "Tailscale",
       "version": "1.104.7",
       "summary": "Connect your devices securely with a zero-config mesh network.",
@@ -345,7 +345,7 @@
       "releaseNotes": "",
       "publisher": "Tailscale",
       "submittedBy": "rumahl",
-      "packageUrl": "/demo/packages/app.tailscale/1.104.7.package.json",
+      "packageUrl": "/demo/packages/com.tailscale.server/1.104.7.package.json",
       "sourceUrl": "https://tailscale.com/",
       "categories": [
         "Networking",
@@ -360,10 +360,10 @@
       "fullAccess": false,
       "runtime": "container",
       "lifecycle": "always-on",
-      "iconUrl": "/demo/apps/app.tailscale/assets/icon.png",
+      "iconUrl": "/demo/apps/com.tailscale.server/assets/icon.png",
       "screenshots": [
-        "/demo/apps/app.tailscale/assets/screenshot-1.webp",
-        "/demo/apps/app.tailscale/assets/screenshot-2.webp"
+        "/demo/apps/com.tailscale.server/assets/screenshot-1.webp",
+        "/demo/apps/com.tailscale.server/assets/screenshot-2.webp"
       ]
     }
   ],
@@ -456,6 +456,147 @@
       "iconUrl": "/demo/showcase/apps/karu-inspect/icon.png",
       "screenshots": [],
       "showcase": true
+    },
+    {
+      "id": "org.freshrss.server",
+      "title": "FreshRSS",
+      "version": "1.31.0",
+      "summary": "Read your favourite websites in one self-hosted feed reader.",
+      "description": "Follow RSS and Atom feeds without visiting each site separately. Group subscriptions by topic, save articles as favourites and search your collected articles from the web interface. Import an OPML file to bring over subscriptions from another reader, or use a compatible client to read on another device.",
+      "releaseNotes": "",
+      "publisher": "FreshRSS contributors",
+      "developer": "FreshRSS contributors",
+      "developerGithub": "",
+      "developerOrg": "",
+      "developerVerified": null,
+      "signed": false,
+      "publisherId": "",
+      "submittedBy": "rumahl",
+      "sourceUrl": "https://freshrss.org/",
+      "packageUrl": "https://freshrss.org/",
+      "categories": [
+        "Productivity",
+        "Utilities"
+      ],
+      "permissions": [],
+      "featured": false,
+      "fullAccess": false,
+      "rating": null,
+      "downloads": null,
+      "runtime": "container",
+      "lifecycle": "always-on",
+      "status": "public",
+      "iconUrl": "/demo/showcase/apps/freshrss/icon.png",
+      "screenshots": [
+        "/demo/showcase/apps/freshrss/screenshots/1.webp",
+        "/demo/showcase/apps/freshrss/screenshots/2.webp"
+      ],
+      "showcase": true
+    },
+    {
+      "id": "link.linkding.server",
+      "title": "linkding",
+      "version": "1.47.0",
+      "summary": "Save, tag and find your bookmarks on your own server.",
+      "description": "Keep bookmarks in one searchable library across browsers. Add notes or tags, mark links to read later and import an existing HTML bookmark export. A browser extension or bookmarklet lets you save a page without switching to the web app first.",
+      "releaseNotes": "",
+      "publisher": "Sascha Ißbrücker",
+      "developer": "Sascha Ißbrücker",
+      "developerGithub": "",
+      "developerOrg": "",
+      "developerVerified": null,
+      "signed": false,
+      "publisherId": "",
+      "submittedBy": "rumahl",
+      "sourceUrl": "https://linkding.link/",
+      "packageUrl": "https://linkding.link/",
+      "categories": [
+        "Productivity",
+        "Utilities"
+      ],
+      "permissions": [],
+      "featured": false,
+      "fullAccess": false,
+      "rating": null,
+      "downloads": null,
+      "runtime": "container",
+      "lifecycle": "always-on",
+      "status": "public",
+      "iconUrl": "/demo/showcase/apps/linkding/icon.png",
+      "screenshots": [
+        "/demo/showcase/apps/linkding/screenshots/1.webp",
+        "/demo/showcase/apps/linkding/screenshots/2.webp"
+      ],
+      "showcase": true
+    },
+    {
+      "id": "io.mealie.server",
+      "title": "Mealie",
+      "version": "3.32.0",
+      "summary": "Keep recipes, meal plans and shopping lists together.",
+      "description": "Import a recipe from a supported website or write one in the editor. Organise recipes with tags and categories, plan meals for the week and add ingredients to a shopping list. The web interface lets a household use the same recipe collection from multiple devices.",
+      "releaseNotes": "",
+      "publisher": "Mealie contributors",
+      "developer": "Mealie contributors",
+      "developerGithub": "",
+      "developerOrg": "",
+      "developerVerified": null,
+      "signed": false,
+      "publisherId": "",
+      "submittedBy": "rumahl",
+      "sourceUrl": "https://docs.mealie.io/",
+      "packageUrl": "https://docs.mealie.io/",
+      "categories": [
+        "Home",
+        "Productivity"
+      ],
+      "permissions": [],
+      "featured": false,
+      "fullAccess": false,
+      "rating": null,
+      "downloads": null,
+      "runtime": "container",
+      "lifecycle": "always-on",
+      "status": "public",
+      "iconUrl": "/demo/showcase/apps/mealie/icon.png",
+      "screenshots": [
+        "/demo/showcase/apps/mealie/screenshots/1.webp"
+      ],
+      "showcase": true
+    },
+    {
+      "id": "org.actualbudget.server",
+      "title": "Actual Budget",
+      "version": "26.12.0",
+      "summary": "Plan your spending with a local-first envelope budget.",
+      "description": "Assign the money you have to spending and savings categories, then follow the balances through the month. Record transactions manually or import a supported bank export. An Actual sync server can keep your budget available across devices; bank connections are optional and depend on where you live.",
+      "releaseNotes": "",
+      "publisher": "Actual Budget contributors",
+      "developer": "Actual Budget contributors",
+      "developerGithub": "",
+      "developerOrg": "",
+      "developerVerified": null,
+      "signed": false,
+      "publisherId": "",
+      "submittedBy": "rumahl",
+      "sourceUrl": "https://actualbudget.org/",
+      "packageUrl": "https://actualbudget.org/",
+      "categories": [
+        "Productivity"
+      ],
+      "permissions": [],
+      "featured": false,
+      "fullAccess": false,
+      "rating": null,
+      "downloads": null,
+      "runtime": "container",
+      "lifecycle": "always-on",
+      "status": "public",
+      "iconUrl": "/demo/showcase/apps/actual-budget/icon.png",
+      "screenshots": [
+        "/demo/showcase/apps/actual-budget/screenshots/1.webp"
+      ],
+      "showcase": true
     }
   ],
   "editorial": {
@@ -468,23 +609,23 @@
       "image": "/demo/showcase/apps/jellyfin/screenshots/1.webp"
     },
     "featured": [
-      "app.homeassistant",
-      "app.jellyfin",
-      "app.immich",
-      "app.nextcloud",
-      "app.ollama"
+      "io.home-assistant.app",
+      "org.jellyfin.server",
+      "app.immich.server",
+      "com.nextcloud.server",
+      "com.ollama.server"
     ],
     "popular": [
-      "app.homeassistant",
-      "app.jellyfin",
-      "app.immich",
-      "app.nextcloud"
+      "io.home-assistant.app",
+      "org.jellyfin.server",
+      "app.immich.server",
+      "com.nextcloud.server"
     ],
     "recent": [
-      "app.openwebui",
-      "app.hermesagent",
-      "app.pihole",
-      "app.nginxproxymanager"
+      "com.openwebui.app",
+      "com.nousresearch.hermes.server",
+      "net.pi-hole.server",
+      "com.nginxproxymanager.server"
     ],
     "feature": {
       "eyebrow": "Your private cloud",
@@ -493,12 +634,12 @@
       "cta": "Browse apps",
       "target": "All Apps",
       "appIds": [
-        "app.immich",
-        "app.nextcloud",
-        "app.paperlessngx",
-        "app.jellyfin",
-        "app.homeassistant",
-        "app.ollama"
+        "app.immich.server",
+        "com.nextcloud.server",
+        "com.paperless-ngx.server",
+        "org.jellyfin.server",
+        "io.home-assistant.app",
+        "com.ollama.server"
       ]
     },
     "collections": [
@@ -535,23 +676,23 @@
       "image": "/demo/showcase/apps/jellyfin/screenshots/1.webp"
     },
     "featured": [
-      "app.homeassistant",
-      "app.jellyfin",
-      "app.immich",
-      "app.nextcloud",
-      "app.ollama"
+      "io.home-assistant.app",
+      "org.jellyfin.server",
+      "app.immich.server",
+      "com.nextcloud.server",
+      "com.ollama.server"
     ],
     "popular": [
-      "app.homeassistant",
-      "app.jellyfin",
-      "app.immich",
-      "app.nextcloud"
+      "io.home-assistant.app",
+      "org.jellyfin.server",
+      "app.immich.server",
+      "com.nextcloud.server"
     ],
     "recent": [
-      "app.openwebui",
-      "app.hermesagent",
-      "app.pihole",
-      "app.nginxproxymanager"
+      "com.openwebui.app",
+      "com.nousresearch.hermes.server",
+      "net.pi-hole.server",
+      "com.nginxproxymanager.server"
     ],
     "feature": {
       "eyebrow": "Your private cloud",
@@ -560,12 +701,12 @@
       "cta": "Browse apps",
       "target": "All Apps",
       "appIds": [
-        "app.immich",
-        "app.nextcloud",
-        "app.paperlessngx",
-        "app.jellyfin",
-        "app.homeassistant",
-        "app.ollama"
+        "app.immich.server",
+        "com.nextcloud.server",
+        "com.paperless-ngx.server",
+        "org.jellyfin.server",
+        "io.home-assistant.app",
+        "com.ollama.server"
       ]
     },
     "collections": [

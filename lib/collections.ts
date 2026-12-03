@@ -21,27 +21,27 @@ const stories: Record<string, CollectionStory> = {
     eyebrow: "Collection",
     intro: "A home server is only as good as the apps on it. This collection brings the control room, the media library and the private cloud together on hardware you own.",
     sections: [
-      {title: "Run the house", appIds: ["app.homeassistant", "app.adguardhome", "app.uptimekuma"]},
-      {title: "A library in every room", appIds: ["app.jellyfin", "app.audiobookshelf", "app.immich"]},
-      {title: "Your own cloud", appIds: ["app.nextcloud", "app.syncthing", "app.tailscale"]},
+      {title: "Run the house", appIds: ["io.home-assistant.app", "com.adguard.home.server", "pet.kuma.uptime"]},
+      {title: "A library in every room", appIds: ["org.jellyfin.server", "org.audiobookshelf", "app.immich.server"]},
+      {title: "Your own cloud", appIds: ["com.nextcloud.server", "net.syncthing", "com.tailscale.server"]},
     ],
   },
   data: {
     eyebrow: "Collection",
     intro: "Files, photos and documents that stay where you put them. These apps keep the originals on your hardware and give you safe access from every device.",
     sections: [
-      {title: "Files and photos", appIds: ["app.nextcloud", "app.immich"]},
-      {title: "Scan, sort, archive", appIds: ["app.paperlessngx", "com.rumahl.examples.notes"]},
-      {title: "Keep every device in step", appIds: ["app.syncthing", "app.tailscale", "app.vaultwarden"]},
+      {title: "Files and photos", appIds: ["com.nextcloud.server", "app.immich.server"]},
+      {title: "Scan, sort, archive", appIds: ["com.paperless-ngx.server", "com.rumahl.examples.notes"]},
+      {title: "Keep every device in step", appIds: ["net.syncthing", "com.tailscale.server", "net.vaultwarden"]},
     ],
   },
   create: {
     eyebrow: "Collection",
     intro: "Tools for writing, thinking and making, without account walls or per-seat pricing. Everything runs on your own machine and keeps working when the internet does not.",
     sections: [
-      {title: "Think and write", appIds: ["app.ollama", "app.paperlessngx", "com.rumahl.examples.notes"]},
+      {title: "Think and write", appIds: ["com.ollama.server", "com.paperless-ngx.server", "com.rumahl.examples.notes"]},
       {title: "Keep the day moving", appIds: ["com.rumahl.examples.tasks", "com.rumahl.examples.clock", "com.rumahl.examples.calculator"]},
-      {title: "Share what you make", appIds: ["app.nextcloud", "app.immich", "app.jellyfin"]},
+      {title: "Share what you make", appIds: ["com.nextcloud.server", "app.immich.server", "org.jellyfin.server"]},
     ],
   },
 };

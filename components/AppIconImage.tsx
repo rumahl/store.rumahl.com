@@ -1,6 +1,6 @@
 "use client";
 
-import {useCallback} from "react";
+import {useCallback, useState} from "react";
 
 const hues = new Map<string, number | null>();
 
@@ -52,6 +52,11 @@ function iconHue(image: HTMLImageElement) {
 }
 
 export function AppIconImage({src, onHue}: {src: string; onHue?: (hue: number | null) => void}) {
+  const [fit, setFit] = useState<"cover" | "contain">("cover");
+  const measure = useCallback((image: HTMLImageElement) => {
+    const ratio = image.naturalWidth / image.naturalHeight;
+    setFit(Number.isFinite(ratio) && Math.abs(ratio - 1) <= 0.03 ? "cover" : "contain");
+  }, []);
   const applyColor = useCallback((image: HTMLImageElement) => {
     const scope = image.closest<HTMLElement>("[data-app-accent]");
     if ((!scope && !onHue) || !image.complete || !image.naturalWidth) return;
@@ -76,13 +81,14 @@ export function AppIconImage({src, onHue}: {src: string; onHue?: (hue: number | 
 
   return <img
     ref={attach}
-    onLoad={(event) => applyColor(event.currentTarget)}
+    onLoad={(event) => { applyColor(event.currentTarget); measure(event.currentTarget); }}
     onError={(event) => {
       clearColor(event.currentTarget.closest("[data-app-accent]"));
       onHue?.(null);
     }}
     src={src}
     alt=""
+    data-fit={fit}
     width={80}
     height={80}
     loading="lazy"
