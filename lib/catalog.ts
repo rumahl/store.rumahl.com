@@ -179,6 +179,9 @@ function normalizeApp(value: unknown, base: string): StoreApp {
     runtime: text(app.runtime, 32, "web"),
     lifecycle: text(app.lifecycle, 32, "on-demand"),
     showcase: app.showcase === true,
+    availableAt: text(app.availableAt, 40) || null,
+    ...(text(app.availabilityNote, 160) ? {availabilityNote: text(app.availabilityNote, 160)} : {}),
+    ...(text(app.curatedBy, 64) ? {curatedBy: text(app.curatedBy, 64)} : {}),
   };
 }
 

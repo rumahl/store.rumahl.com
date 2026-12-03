@@ -25,7 +25,7 @@ export function AppPromoCard({app, image = app.screenshots[0], priority = false,
     </span>}
     <span className="store-promo-card__copy">
       <AppIcon app={app} size="lg" />
-      {showCategory && <span className="store-promo-card__category">{app.categories[0] ?? "App"}{app.showcase ? " · Example" : ""}</span>}
+      {showCategory && <span className="store-promo-card__category">{app.categories[0] ?? "App"}{app.showcase ? " · Upcoming" : ""}</span>}
       <PromoTitle title={app.title} />
       {app.summary && <span className="store-promo-card__summary">{app.summary}</span>}
     </span>

@@ -15,15 +15,12 @@ export function InstallDialog({
   appId,
   themeId,
   appTitle,
-  example = false,
   variant = "primary",
   size = "md",
 }: {
   appId?: string;
   themeId?: string;
   appTitle?: string;
-  /** Real project listing without a signed package. */
-  example?: boolean;
   variant?: "primary" | "secondary" | "ghost" | "inverse";
   size?: "md" | "sm";
 }) {
@@ -149,7 +146,7 @@ export function InstallDialog({
           </>
           : <>
             <p className="store-install-dialog__lead">
-              {example ? "This example listing opens the OS Store." : themeId ? "The OS theme manager opens on your device." : appTitle ? `${appTitle} installs from the signed catalog.` : "The OS Store opens on your device."}
+              {themeId ? "The OS theme manager opens on your device." : appTitle ? `${appTitle} installs from the signed catalog.` : "The OS Store opens on your device."}
             </p>
             <form className="store-os-form" onSubmit={submit}>
               <label htmlFor={`${titleId}-origin`}>rumahl OS address</label>

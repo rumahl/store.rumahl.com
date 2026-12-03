@@ -40,7 +40,7 @@ export default async function CategoryPage({params}: {params: Promise<{slug: str
   const {catalog, allApps, categories, category, apps} = await resolveCategory(decodeURIComponent(slug));
   if (!category) notFound();
   const installable = apps.filter((app) => !app.showcase);
-  const examples = apps.filter((app) => app.showcase);
+  const upcoming = apps.filter((app) => app.showcase);
   const {collections} = resolveEditorial(catalog);
   const related = collections
     .filter((collection) => collection.category === category && collectionSections(collection, allApps).length > 0)
@@ -68,9 +68,9 @@ export default async function CategoryPage({params}: {params: Promise<{slug: str
         <div className="store-app-list-grid">{installable.map((app) => <AppListCard key={app.id} app={app} />)}</div>
       </section> : null}
 
-      {examples.length ? <section>
-        <SectionHead title={installable.length ? "Example listings" : "Apps to explore"} />
-        <div className="store-app-list-grid">{examples.map((app) => <AppListCard key={app.id} app={app} />)}</div>
+      {upcoming.length ? <section>
+        <SectionHead title="Upcoming releases" />
+        <div className="store-app-list-grid">{upcoming.map((app) => <AppListCard key={app.id} app={app} />)}</div>
       </section> : null}
 
       {related.length ? <section>

@@ -396,7 +396,7 @@ code { font-family: var(--mono); font-size: .92em; }
   font-size: 19px; font-weight: 700;
 }
 .store-app-icon img { width: 100%; height: 100%; object-fit: cover; }
-.store-app-icon img[data-fit="contain"] { object-fit: contain; padding: 9%; }
+.store-app-icon img[data-fit="contain"] { object-fit: contain; padding: 14%; box-sizing: border-box; }
 .store-app-icon--sm { width: 34px; height: 34px; border-radius: 25.198%; font-size: 14px; }
 .store-app-icon--lg { width: 64px; height: 64px; border-radius: 25.198%; font-size: 26px; }
 .store-app-icon--xl { width: 88px; height: 88px; border-radius: 25.198%; font-size: 34px; }
@@ -1334,3 +1334,29 @@ body:has(.rwds-dialog[open], .store-lightbox[open]) { overflow: hidden; }
 @media (min-width: 861px) {
   .store-dock-toggle, .store-sheet-scrim, .store-mobile-sheet { display: none !important; }
 }
+
+/* Curated upcoming releases: announced projects without a package. */
+.store-upcoming-badge {
+  display: inline-flex; align-items: center; flex: none;
+  padding: 2px 7px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--amber, #c77d00) 38%, transparent);
+  background: color-mix(in srgb, var(--amber, #c77d00) 10%, transparent);
+  color: var(--amber, #c77d00);
+  font: 650 10px/1.4 var(--mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.store-app-list-card__availability {
+  color: var(--store-muted);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.store-upcoming-action { display: grid; gap: 7px; justify-items: end; }
+.store-upcoming-action .rwds-button[disabled] {
+  cursor: not-allowed; opacity: .45; filter: grayscale(1);
+}
+.store-upcoming-action__meta {
+  max-width: 30ch; margin: 0; color: var(--store-muted);
+  font-size: 11.5px; line-height: 1.45; text-align: right;
+}
+.store-upcoming-action__meta time { color: var(--foreground); font-weight: 600; }

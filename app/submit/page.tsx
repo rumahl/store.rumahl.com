@@ -100,6 +100,11 @@ export default function SubmitPage() {
         </ul>
       </section>
 
+      <section className="store-warning" aria-labelledby="submit-upcoming-title">
+        <strong id="submit-upcoming-title">Upcoming releases are curated, not submitted.</strong>
+        <p>Maintainers add established projects or known, verified developers when a release is close enough to announce. An upcoming entry needs an availability date or a short availability note and is shown with a disabled install action until a package exists.</p>
+      </section>
+
       <section className="store-install-band" aria-labelledby="submit-repo-title">
         <div className="store-install-band__copy">
           <span className="store-eyebrow">Package repository</span>

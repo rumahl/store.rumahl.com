@@ -29,5 +29,5 @@ export function categoryFromSlug(slug: string, categories: readonly string[]): s
 }
 
 export function categoryDescription(name: string): string {
-  return descriptions[name] ?? `Apps and example listings in ${name} for rumahl OS.`;
+  return descriptions[name] ?? `Apps and upcoming releases in ${name} for rumahl OS.`;
 }

@@ -8,6 +8,8 @@ import {PermissionCards} from "@/components/PermissionCards";
 import {AppVersionHistory} from "@/components/AppVersionHistory";
 import {AppListCard} from "@/components/AppListCard";
 import {InstallDialog} from "@/components/InstallDialog";
+import {UpcomingReleaseButton} from "@/components/UpcomingReleaseButton";
+import {availabilityLabel, releaseDateLabel} from "@/lib/upcoming";
 import {allCatalogApps, findApp, getCatalog} from "@/lib/catalog";
 import {publisherHref, publisherKey} from "@/lib/publishers";
 import {developerHref, githubProfile, maintainerHref, maintainerLogin} from "@/lib/people";
@@ -56,16 +58,16 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
           <div className="store-app-head__copy">
             <div className="store-app-head__eyebrow">
               <span>{app.categories[0] ?? "App"}</span>
-              {app.showcase ? <><span>·</span><span className="store-app-head__example">Example</span></> : null}
+              {app.showcase ? <><span>·</span><span className="store-app-head__example">Upcoming release</span></> : null}
               {!app.showcase ? <><span>·</span><SignedBadge signed={app.signed} /></> : null}
               {app.fullAccess ? <><span>·</span><span className="store-app-head__warning">Full system access</span></> : null}
             </div>
             <h1>{app.title}</h1>
-            <p className="store-app-head__tagline">{app.summary || "A signed app for rumahl OS."}</p>
+            <p className="store-app-head__tagline">{app.summary || (app.showcase ? "An upcoming app for rumahl OS." : "A signed app for rumahl OS.")}</p>
           </div>
           <div className="store-app-head__actions">
             {app.showcase
-              ? <InstallDialog appTitle={app.title} example />
+              ? <UpcomingReleaseButton availableAt={app.availableAt} note={app.availabilityNote} />
               : <InstallDialog appId={app.id} appTitle={app.title} />}
           </div>
         </div>
@@ -77,21 +79,25 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
       </aside> : null}
 
       <dl className="store-app-metadata" aria-label="App information">
-        <div><dt>Version</dt><dd>{app.showcase ? "Not verified" : app.version}</dd></div>
+        {!app.showcase ? <div><dt>Version</dt><dd>{app.version}</dd></div> : null}
         <div><dt>Category</dt><dd>{category ? <Link href={categoryHref(category)}>{category}</Link> : "App"}</dd></div>
-        <div><dt>Runtime</dt><dd>{app.showcase ? "Self-hosted" : runtimeLabel(app.runtime)}</dd></div>
+        {app.showcase
+          ? <div><dt>Availability</dt><dd>{app.availableAt
+              ? <time dateTime={app.availableAt}>{releaseDateLabel(app.availableAt)}</time>
+              : availabilityLabel(null, app.availabilityNote)}</dd></div>
+          : <div><dt>Runtime</dt><dd>{runtimeLabel(app.runtime)}</dd></div>}
         <div><dt>Developer</dt><dd>{app.developer || app.publisher
           ? <><Link href={developerHref(app.developer || app.publisher)}>{app.developer || app.publisher}</Link>{app.developerVerified ? <VerifiedBadge short /> : null}</>
           : "—"}</dd></div>
-        <div><dt>Signature</dt><dd>{app.signed && publisherKey(app)
+        {!app.showcase ? <div><dt>Signature</dt><dd>{app.signed && publisherKey(app)
           ? <>Signed by <Link href={publisherHref(publisherKey(app))}>{app.publisher || app.publisherId}</Link></>
-          : <span className="store-unsigned">Unsigned package</span>}</dd></div>
+          : <span className="store-unsigned">Unsigned package</span>}</dd></div> : null}
         <div><dt>Maintained by</dt><dd>{app.submittedBy
           ? <><Link href={maintainerHref(app.submittedBy)}>@{app.submittedBy}</Link>{maintainerLogin(app.submittedBy)
             ? <a className="store-maintainer-github" href={githubProfile(app.submittedBy)} target="_blank" rel="noreferrer noopener" aria-label={`@${app.submittedBy} on GitHub`}>GitHub</a>
             : null}</>
           : "—"}</dd></div>
-        <div><dt>{app.showcase ? "Listing" : "Compatibility"}</dt><dd>{app.showcase ? "Project example" : "rumahl OS"}</dd></div>
+        <div><dt>{app.showcase ? "Listing" : "Compatibility"}</dt><dd>{app.showcase ? "Upcoming release" : "rumahl OS"}</dd></div>
       </dl>
 
       {app.screenshots.length
@@ -124,9 +130,13 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
         <aside className="store-app-body__aside">
           <AppVersionHistory app={app} projectUrl={projectUrl} />
           <div className="store-app-details">
-            <span className="store-eyebrow">{app.showcase ? "Project" : "App details"}</span>
+            <span className="store-eyebrow">{app.showcase ? "Upcoming release" : "App details"}</span>
             <dl>
-              <div><dt>Lifecycle</dt><dd>{app.showcase ? "Server project" : app.lifecycle === "always-on" ? "Always on" : "On demand"}</dd></div>
+              {app.showcase
+                ? <div><dt>Availability</dt><dd>{app.availableAt
+                    ? <time dateTime={app.availableAt}>{releaseDateLabel(app.availableAt)}</time>
+                    : availabilityLabel(null, app.availabilityNote)}</dd></div>
+                : <div><dt>Lifecycle</dt><dd>{app.lifecycle === "always-on" ? "Always on" : "On demand"}</dd></div>}
               <div><dt>{app.showcase ? "Website" : "Source code"}</dt><dd><a href={projectUrl} rel="noreferrer">Open project ↗</a></dd></div>
               {!app.showcase ? <div><dt>Package</dt><dd><a href={app.packageUrl} rel="noreferrer">Open package JSON ↗</a></dd></div> : null}
               <div><dt>{app.showcase ? "Listing ID" : "App ID"}</dt><dd><code>{app.id}</code></dd></div>
@@ -135,7 +145,7 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
 
           <div className="store-trust">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3.5 19 6v6c0 4.4-3 7.5-7 8.5-4-1-7-4.1-7-8.5V6Z" /><path d="m9 12 2 2 4-4" /></svg>
-            <div><strong>{app.showcase ? "Project example" : "Signed, not certified"}</strong><p>{app.showcase ? "This is a project listing, not a signed rumahl package. Open the project for installation instructions." : "The package signature proves publisher identity and integrity. It does not prove that the app is safe, reviewed or supported."}</p></div>
+            <div><strong>{app.showcase ? "Upcoming release" : "Signed, not certified"}</strong><p>{app.showcase ? `Curated by ${app.curatedBy || "rumahl"}. This project is announced but has no package yet. ${app.availableAt ? `Planned for ${releaseDateLabel(app.availableAt)}.` : availabilityLabel(null, app.availabilityNote)}` : "The package signature proves publisher identity and integrity. It does not prove that the app is safe, reviewed or supported."}</p></div>
           </div>
         </aside>
       </div>

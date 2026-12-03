@@ -9,6 +9,28 @@ function clearColor(scope: HTMLElement | null) {
   scope?.style.removeProperty("--app-saturation");
 }
 
+/** Opaque share of a 32×32 thumbnail. Icons with a real background are close
+ * to 1; transparent logos are lower and need the store's inset frame. */
+function iconCoverage(image: HTMLImageElement): number {
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = 32;
+    canvas.height = 32;
+    const context = canvas.getContext("2d", {willReadFrequently: true});
+    if (!context) return 1;
+    context.drawImage(image, 0, 0, 32, 32);
+    const {data} = context.getImageData(0, 0, 32, 32);
+    let opaque = 0;
+    for (let index = 3; index < data.length; index += 4) {
+      if (data[index] > 220) opaque += 1;
+    }
+    return opaque / (32 * 32);
+  } catch {
+    // A tainted canvas cannot be inspected; keep the normal cover fit.
+    return 1;
+  }
+}
+
 function iconHue(image: HTMLImageElement) {
   const canvas = document.createElement("canvas");
   canvas.width = 32;
@@ -55,7 +77,10 @@ export function AppIconImage({src, onHue}: {src: string; onHue?: (hue: number | 
   const [fit, setFit] = useState<"cover" | "contain">("cover");
   const measure = useCallback((image: HTMLImageElement) => {
     const ratio = image.naturalWidth / image.naturalHeight;
-    setFit(Number.isFinite(ratio) && Math.abs(ratio - 1) <= 0.03 ? "cover" : "contain");
+    const square = Number.isFinite(ratio) && Math.abs(ratio - 1) <= 0.03;
+    // Non-square artwork and transparent logos get the inset frame; only
+    // artwork that already brings its own background fills the tile.
+    setFit(square && iconCoverage(image) >= 0.82 ? "cover" : "contain");
   }, []);
   const applyColor = useCallback((image: HTMLImageElement) => {
     const scope = image.closest<HTMLElement>("[data-app-accent]");
@@ -75,9 +100,11 @@ export function AppIconImage({src, onHue}: {src: string; onHue?: (hue: number | 
   const attach = useCallback((image: HTMLImageElement | null) => {
     if (!image) return;
     applyColor(image);
+    // A cached image can be complete before React attaches onLoad.
+    if (image.complete) measure(image);
     const scope = image.closest<HTMLElement>("[data-app-accent]");
     return () => clearColor(scope);
-  }, [applyColor, src]);
+  }, [applyColor, measure, src]);
 
   return <img
     ref={attach}

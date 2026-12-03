@@ -3,6 +3,8 @@ import type {StoreApp} from "@/lib/types";
 const releaseDate = new Intl.DateTimeFormat("en", {dateStyle: "medium", timeZone: "UTC"});
 
 export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl: string}) {
+  // An upcoming release has no package and no known version yet.
+  if (app.showcase) return null;
   const history = app.versionHistory ?? [];
   const current = history.find((release) => release.version === app.version);
   const releases = app.showcase

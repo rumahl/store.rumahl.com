@@ -401,7 +401,10 @@
         "/demo/showcase/apps/karu-home/screenshots/2.jpg",
         "/demo/showcase/apps/karu-home/screenshots/3.jpg"
       ],
-      "showcase": true
+      "showcase": true,
+      "curatedBy": "rumahl",
+      "availableAt": null,
+      "availabilityNote": "Release date to be announced"
     },
     {
       "id": "dev.karu.admin",
@@ -428,7 +431,10 @@
       "status": "in-development",
       "iconUrl": "/demo/showcase/apps/karu-admin/icon.png",
       "screenshots": [],
-      "showcase": true
+      "showcase": true,
+      "curatedBy": "rumahl",
+      "availableAt": null,
+      "availabilityNote": "In development"
     },
     {
       "id": "dev.karu.inspect",
@@ -455,7 +461,10 @@
       "status": "in-development",
       "iconUrl": "/demo/showcase/apps/karu-inspect/icon.png",
       "screenshots": [],
-      "showcase": true
+      "showcase": true,
+      "curatedBy": "rumahl",
+      "availableAt": null,
+      "availabilityNote": "In development"
     },
     {
       "id": "org.freshrss.server",
@@ -491,7 +500,10 @@
         "/demo/showcase/apps/freshrss/screenshots/1.webp",
         "/demo/showcase/apps/freshrss/screenshots/2.webp"
       ],
-      "showcase": true
+      "showcase": true,
+      "curatedBy": "rumahl",
+      "availableAt": null,
+      "availabilityNote": "Release date to be announced"
     },
     {
       "id": "link.linkding.server",
@@ -527,7 +539,10 @@
         "/demo/showcase/apps/linkding/screenshots/1.webp",
         "/demo/showcase/apps/linkding/screenshots/2.webp"
       ],
-      "showcase": true
+      "showcase": true,
+      "curatedBy": "rumahl",
+      "availableAt": null,
+      "availabilityNote": "Release date to be announced"
     },
     {
       "id": "io.mealie.server",
@@ -562,7 +577,10 @@
       "screenshots": [
         "/demo/showcase/apps/mealie/screenshots/1.webp"
       ],
-      "showcase": true
+      "showcase": true,
+      "curatedBy": "rumahl",
+      "availableAt": null,
+      "availabilityNote": "Release date to be announced"
     },
     {
       "id": "org.actualbudget.server",
@@ -596,7 +614,10 @@
       "screenshots": [
         "/demo/showcase/apps/actual-budget/screenshots/1.webp"
       ],
-      "showcase": true
+      "showcase": true,
+      "curatedBy": "rumahl",
+      "availableAt": null,
+      "availabilityNote": "Release date to be announced"
     }
   ],
   "editorial": {

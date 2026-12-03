@@ -44,8 +44,14 @@ export interface StoreApp {
   fullAccess: boolean;
   runtime: string;
   lifecycle: string;
-  /** A catalog example using a real project, without a signed package. */
+  /** A curated upcoming release using a real project, without a signed package. */
   showcase: boolean;
+  /** ISO 8601 timestamp when the upcoming release is expected, when known. */
+  availableAt?: string | null;
+  /** Human availability text used when no date is known. */
+  availabilityNote?: string;
+  /** The maintainer identity that curated this upcoming release. */
+  curatedBy?: string;
 }
 
 export interface StoreTheme {
@@ -105,9 +111,9 @@ export interface Catalog {
   apps: StoreApp[];
   themes: StoreTheme[];
   editorial?: Editorial;
-  /** Real projects shown as example listings; not signed packages. */
+  /** Curated upcoming releases; not signed packages. */
   showcaseApps: StoreApp[];
-  /** Discovery content for the example listings. */
+  /** Discovery content for upcoming releases. */
   showcaseEditorial?: Editorial;
   /** True when the response came from the local demo fixture. */
   demo?: boolean;

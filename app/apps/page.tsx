@@ -35,13 +35,14 @@ export default async function AppsPage({searchParams}: {searchParams: Promise<Se
   const needle = query.toLowerCase();
   const category = readParam(params.category, 48);
   const sort = params.sort === "featured" ? "featured" : "az";
-  const availability = params.availability === "installable" || params.availability === "examples" ? params.availability : "";
+  const requestedAvailability = params.availability === "installable" || params.availability === "upcoming" || params.availability === "examples" ? params.availability : "";
+  const availability = requestedAvailability === "examples" ? "upcoming" : requestedAvailability;
   const featured = new Set(featuredApps.map((app) => app.id));
   const allApps = allCatalogApps(catalog);
   const apps = allApps.filter((app) => {
     if (category && !app.categories.includes(category)) return false;
     if (availability === "installable" && app.showcase) return false;
-    if (availability === "examples" && !app.showcase) return false;
+    if (availability === "upcoming" && !app.showcase) return false;
     if (!needle) return true;
     return `${app.title} ${app.summary} ${app.description} ${app.categories.join(" ")}`.toLowerCase().includes(needle);
   }).sort((left, right) => {
@@ -103,7 +104,7 @@ export default async function AppsPage({searchParams}: {searchParams: Promise<Se
           {([
             ["", "All"],
             ["installable", "Installable"],
-            ["examples", "Examples"],
+            ["upcoming", "Upcoming"],
           ] as const).map(([value, label]) => <Link
             key={label}
             href={catalogHref({nextAvailability: value})}

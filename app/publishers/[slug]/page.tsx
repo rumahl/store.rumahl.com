@@ -28,7 +28,7 @@ export async function generateMetadata({params}: {params: Promise<{slug: string}
   const {slug} = await params;
   const {apps, name} = await resolvePublisher(decodeURIComponent(slug));
   return apps.length
-    ? {title: name, description: `Apps and example listings published by ${name} for rumahl OS.`}
+    ? {title: name, description: `Apps and upcoming releases by ${name} for rumahl OS.`}
     : {title: "Publisher not found"};
 }
 
