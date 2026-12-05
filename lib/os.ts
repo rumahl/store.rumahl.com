@@ -44,12 +44,16 @@ export function osHost(origin: string): string {
   try { return new URL(origin).host; } catch { return origin; }
 }
 
-export function osStoreUrl(origin: string, appId?: string): string {
-  return `${origin}/app/store${appId ? `?app=${encodeURIComponent(appId)}` : ""}`;
+export function osStoreUrl(origin: string, appId?: string, version?: string): string {
+  const query = new URLSearchParams();
+  if (appId) query.set("app", appId);
+  if (version) query.set("version", version);
+  const suffix = query.toString();
+  return `${origin}/app/store${suffix ? `?${suffix}` : ""}`;
 }
 
 /** Apps open in the OS Store; themes open in the OS theme manager. */
-export function osInstallUrl(origin: string, options: {appId?: string; themeId?: string} = {}): string {
+export function osInstallUrl(origin: string, options: {appId?: string; themeId?: string; version?: string} = {}): string {
   if (options.themeId) return `${origin}/settings/display/themes`;
-  return osStoreUrl(origin, options.appId);
+  return osStoreUrl(origin, options.appId, options.version);
 }

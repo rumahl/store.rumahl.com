@@ -2,6 +2,10 @@ export interface StoreAppRelease {
   version: string;
   releaseNotes: string;
   publishedAt?: string;
+  /** Immutable package envelope for this exact version. */
+  packageUrl?: string;
+  /** The catalog carries a verified signature for this version. */
+  signed?: boolean;
 }
 
 export interface StoreApp {

@@ -15,12 +15,16 @@ export function InstallDialog({
   appId,
   themeId,
   appTitle,
+  version,
+  label,
   variant = "primary",
   size = "md",
 }: {
   appId?: string;
   themeId?: string;
   appTitle?: string;
+  version?: string;
+  label?: string;
   variant?: "primary" | "secondary" | "ghost" | "inverse";
   size?: "md" | "sm";
 }) {
@@ -74,7 +78,7 @@ export function InstallDialog({
     setTarget("");
     setValue(stored ?? DEFAULT_OS_ORIGIN);
     if (stored) {
-      beginRedirect(osInstallUrl(stored, {appId, themeId}));
+      beginRedirect(osInstallUrl(stored, {appId, themeId, version}));
       show();
       return;
     }
@@ -105,12 +109,12 @@ export function InstallDialog({
       return;
     }
     setValue(normalized);
-    beginRedirect(osInstallUrl(normalized, {appId, themeId}));
+    beginRedirect(osInstallUrl(normalized, {appId, themeId, version}));
   };
 
   return <>
     <button type="button" className="rwds-button" data-variant={variant} data-size={size} onClick={open}>
-      {configuredOrigin ? "Install" : "Get it on rumahl OS"}<ArrowIcon />
+      {label ?? (configuredOrigin ? "Install" : "Get it on rumahl OS")}<ArrowIcon />
     </button>
     <dialog
       ref={dialogRef}
@@ -146,7 +150,7 @@ export function InstallDialog({
           </>
           : <>
             <p className="store-install-dialog__lead">
-              {themeId ? "The OS theme manager opens on your device." : appTitle ? `${appTitle} installs from the signed catalog.` : "The OS Store opens on your device."}
+              {themeId ? "The OS theme manager opens on your device." : appTitle ? `${appTitle}${version ? ` v${version}` : ""} installs from the signed catalog.` : "The OS Store opens on your device."}
             </p>
             <form className="store-os-form" onSubmit={submit}>
               <label htmlFor={`${titleId}-origin`}>rumahl OS address</label>

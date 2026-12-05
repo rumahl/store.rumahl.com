@@ -108,7 +108,7 @@ function packageUrl(value: unknown, base: string): string {
   return url.href;
 }
 
-function normalizeVersionHistory(value: unknown): StoreAppRelease[] {
+function normalizeVersionHistory(value: unknown, base: string): StoreAppRelease[] {
   if (!Array.isArray(value)) return [];
   const releases: StoreAppRelease[] = [];
   const seen = new Set<string>();
@@ -121,10 +121,19 @@ function normalizeVersionHistory(value: unknown): StoreAppRelease[] {
     const date = text(entry.publishedAt, 32);
     const timestamp = /^\d{4}-\d{2}-\d{2}$/.test(date) ? Date.parse(date) : NaN;
     const publishedAt = Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === date ? date : undefined;
+    let releasePackageUrl: string | undefined;
+    try {
+      releasePackageUrl = packageUrl(entry.packageUrl, base);
+    } catch {
+      // Old catalog entries may not carry per-version package URLs. The
+      // current package remains available as a fallback.
+    }
     releases.push({
       version,
       releaseNotes: text(entry.releaseNotes, 6000),
       ...(publishedAt ? {publishedAt} : {}),
+      ...(releasePackageUrl ? {packageUrl: releasePackageUrl} : {}),
+      ...(entry.signed === true || entry.signed === false ? {signed: entry.signed} : {}),
     });
   }
   return releases;
@@ -134,7 +143,7 @@ function normalizeApp(value: unknown, base: string): StoreApp {
   const app = record(value);
   const id = requiredText(app.id, 255);
   if (!APP_ID.test(id)) throw new CatalogUnavailableError("Catalog contains an invalid app id.");
-  const versionHistory = normalizeVersionHistory(app.versionHistory);
+  const versionHistory = normalizeVersionHistory(app.versionHistory, base);
   return {
     id,
     title: requiredText(app.title, 256),
