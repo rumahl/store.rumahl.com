@@ -5,7 +5,7 @@ import type {StoreApp, StoreAppRelease} from "@/lib/types";
 import {InstallDialog} from "@/components/InstallDialog";
 
 const releaseDate = new Intl.DateTimeFormat("en", {dateStyle: "medium", timeZone: "UTC"});
-const PREVIEW_COUNT = 2;
+const PREVIEW_COUNT = 1;
 
 export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl: string}) {
   const [open, setOpen] = useState(false);
