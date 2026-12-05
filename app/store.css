@@ -904,6 +904,18 @@ code { font-family: var(--mono); font-size: .92em; }
 .store-release-entry__download, .store-release-entry__unavailable { font-size: 12px; font-weight: 600; }
 .store-release-entry__unavailable { color: var(--store-muted); }
 .store-release-entry__actions .rwds-button { width: auto; }
+.store-release-entry__archived {
+  padding: 1px 6px; border-radius: var(--radius-pill); font-size: 10px; font-weight: 650;
+  color: var(--store-muted); background: var(--store-highlight);
+}
+.store-version-history__more { margin-top: 12px; width: auto; }
+.store-version-dialog { width: min(620px, calc(100vw - 32px)); }
+.store-version-dialog__lead { color: var(--store-muted); font-size: 13.5px; line-height: 1.6; }
+.store-version-dialog__list { display: grid; gap: 12px; max-height: min(62vh, 560px); margin: 0; padding: 0 4px 0 0; overflow-y: auto; list-style: none; }
+.store-version-dialog__list li { padding: 13px 14px; border: 1px solid var(--store-soft); border-radius: 13px; background: var(--surface); }
+.store-version-dialog__list .store-release-entry__heading strong { font-size: 14px; }
+.store-version-dialog__list li p { margin-top: 5px; color: var(--store-muted); font-size: 13px; white-space: pre-line; overflow-wrap: anywhere; }
+.store-version-dialog__list .store-release-entry__actions { margin-top: 9px; }
 .store-feature-list { display: grid; gap: 7px; max-width: 68ch; margin: 4px 0 0; padding-left: 20px; font-size: 14.5px; line-height: 1.6; }
 .store-feature-list li::marker { color: var(--accent); }
 .store-app-body__aside { position: sticky; top: calc(var(--store-topbar) + 24px); display: grid; gap: 16px; align-content: start; min-width: 0; }
