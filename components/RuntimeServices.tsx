@@ -1,3 +1,9 @@
+"use client";
+
+import {useEffect, useId, useRef, useState} from "react";
+import {AppIcon} from "@/components/AppIcon";
+import {ArrowIcon} from "@/components/ArrowIcon";
+import {serviceFact} from "@/lib/service-catalog";
 import type {StoreApp, StoreAppService} from "@/lib/types";
 
 function repositoryOf(image: string): string {
@@ -19,38 +25,79 @@ function roleFor(service: StoreAppService): string {
   return "Service";
 }
 
-function nameFor(service: StoreAppService, app: StoreApp): string {
-  const id = service.id.toLocaleLowerCase();
-  const image = service.image.toLocaleLowerCase();
-  if (id === "main" || id === "app") return app.title;
-  if (id.includes("database") || id === "db" || image.includes("postgres") || image.includes("mysql") || image.includes("mariadb")) {
-    if (image.includes("postgres")) return "PostgreSQL";
-    if (image.includes("mariadb")) return "MariaDB";
-    if (image.includes("mysql")) return "MySQL";
-    return "Database";
-  }
-  if (id.includes("cache") || id.includes("redis") || id.includes("valkey") || image.includes("redis") || image.includes("valkey")) {
-    if (image.includes("valkey")) return "Valkey";
-    if (image.includes("redis")) return "Redis";
-    return "Cache";
-  }
+function fallbackName(service: StoreAppService): string {
   return service.id.replace(/[._-]+/g, " ").replace(/\b\w/g, (letter) => letter.toLocaleUpperCase());
 }
 
-function countLabel(count: number): string {
-  return count === 1 ? "1 container" : `${count} containers`;
+interface ServiceView {
+  id: string;
+  role: string;
+  name: string;
+  summary: string;
+  projectUrl: string | null;
+  logo: string | null;
+  appIcon: boolean;
+  image: string;
+  dependsOn: string[];
+}
+
+function ContainerGlyph() {
+  return <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3.5 7.5h17v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-11Z" />
+    <path d="M3.5 7.5 6 4h12l2.5 3.5M8 12h8M8 16h5" />
+  </svg>;
+}
+
+function viewFor(service: StoreAppService, app: StoreApp, services: readonly StoreAppService[]): ServiceView {
+  const isApp = service.id === "main" || service.id === "app";
+  const fact = isApp ? null : serviceFact(service);
+  const byId = new Map(services.map((entry) => [entry.id, entry]));
+  const dependencies = (service.dependsOn ?? []).map((id) => {
+    const dependency = byId.get(id);
+    if (!dependency) return id;
+    const dependencyFact = id === "main" || id === "app" ? null : serviceFact(dependency);
+    return dependencyFact?.name ?? (id === "main" || id === "app" ? app.title : fallbackName(dependency));
+  });
+
+  return {
+    id: service.id,
+    role: roleFor(service),
+    name: isApp ? app.title : fact?.name ?? fallbackName(service),
+    summary: isApp
+      ? app.summary || "The app's runtime container."
+      : fact?.summary ?? `Supporting container used by ${app.title}.`,
+    projectUrl: isApp ? app.sourceUrl : fact?.projectUrl ?? null,
+    logo: fact?.logo ?? null,
+    appIcon: isApp,
+    image: service.image,
+    dependsOn: dependencies,
+  };
 }
 
 export function RuntimeServices({app}: {app: StoreApp}) {
   const services = app.services ?? [];
+  const [selected, setSelected] = useState<ServiceView | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const titleId = useId();
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (selected && !dialog.open) dialog.showModal();
+    else if (!selected && dialog.open) dialog.close();
+  }, [selected]);
+
   if (app.runtime !== "container" || services.length === 0) return null;
-  const supporting = services.filter((service) => service.id !== "main" && service.id !== "app");
-  const byId = new Map(services.map((service) => [service.id, service]));
+
+  const views = services.map((service) => viewFor(service, app, services));
+  const supporting = views.filter((view) => view.role !== "App");
+  const close = () => setSelected(null);
 
   return <section className="store-app-section store-runtime-services" aria-labelledby="runtime-services-title">
     <div className="store-section-head-inline">
       <h2 id="runtime-services-title">What it installs</h2>
-      <span className="store-service-count">{countLabel(services.length)}</span>
+      <span className="store-service-count">{views.length === 1 ? "1 container" : `${views.length} containers`}</span>
     </div>
     <p className="store-section-lead">
       {supporting.length === 0
@@ -58,18 +105,69 @@ export function RuntimeServices({app}: {app: StoreApp}) {
         : `Includes ${supporting.length} supporting ${supporting.length === 1 ? "container" : "containers"} alongside the app container.`}
     </p>
     <div className="store-service-grid">
-      {services.map((service) => {
-        const dependencies = (service.dependsOn ?? []).map((id) => {
-          const dependency = byId.get(id);
-          return dependency ? nameFor(dependency, app) : id;
-        });
-        return <article className="store-service-card" key={service.id}>
-          <span className="store-service-card__role">{roleFor(service)}</span>
-          <strong>{nameFor(service, app)}</strong>
-          <code title={service.image}>{repositoryOf(service.image)}</code>
-          {dependencies.length ? <small>Starts after {dependencies.join(", ")}</small> : null}
-        </article>;
-      })}
+      {views.map((view) => <button
+        type="button"
+        className="store-service-card"
+        key={view.id}
+        onClick={(event) => { triggerRef.current = event.currentTarget; setSelected(view); }}
+        aria-haspopup="dialog"
+      >
+        <span className="store-service-card__logo">
+          {view.appIcon
+            ? <AppIcon app={app} size="sm" />
+            : view.logo
+              ? <img src={view.logo} alt="" loading="lazy" />
+              : <ContainerGlyph />}
+        </span>
+        <span className="store-service-card__body">
+          <span className="store-service-card__role">{view.role}</span>
+          <strong>{view.name}</strong>
+          <code title={view.image}>{repositoryOf(view.image)}</code>
+          {view.dependsOn.length ? <small>Starts after {view.dependsOn.join(", ")}</small> : null}
+        </span>
+        <span className="store-service-card__more" aria-hidden="true"><ArrowIcon /></span>
+      </button>)}
     </div>
+
+    <dialog
+      ref={dialogRef}
+      className="rwds-dialog store-service-dialog"
+      aria-labelledby={titleId}
+      onClose={() => { setSelected(null); triggerRef.current?.focus(); }}
+      onClick={(event) => { if (event.target === dialogRef.current) close(); }}
+    >
+      {selected ? <div className="rwds-dialog__panel">
+        <header className="rwds-dialog__head">
+          <div className="store-service-dialog__identity">
+            <span className="store-service-card__logo store-service-dialog__logo">
+              {selected.appIcon
+                ? <AppIcon app={app} size="md" />
+                : selected.logo
+                  ? <img src={selected.logo} alt="" />
+                  : <ContainerGlyph />}
+            </span>
+            <div>
+              <span className="store-eyebrow">{selected.role}</span>
+              <h2 id={titleId}>{selected.name}</h2>
+            </div>
+          </div>
+          <button type="button" className="rwds-dialog__close" onClick={close} aria-label="Close">×</button>
+        </header>
+
+        <p className="store-service-dialog__summary">{selected.summary}</p>
+        <dl className="store-service-dialog__facts">
+          <div><dt>Used by</dt><dd>{app.title}</dd></div>
+          <div><dt>Container image</dt><dd><code title={selected.image}>{repositoryOf(selected.image)}</code></dd></div>
+          {selected.dependsOn.length ? <div><dt>Starts after</dt><dd>{selected.dependsOn.join(", ")}</dd></div> : null}
+        </dl>
+
+        <div className="store-service-dialog__actions">
+          {selected.projectUrl
+            ? <a className="rwds-button" data-variant="secondary" href={selected.projectUrl} target="_blank" rel="noreferrer noopener">Open project <ArrowIcon /></a>
+            : null}
+          <button type="button" className="rwds-button" data-variant="primary" onClick={close}>Close</button>
+        </div>
+      </div> : null}
+    </dialog>
   </section>;
 }

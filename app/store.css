@@ -1319,19 +1319,53 @@ body:has(.rwds-dialog[open], .store-lightbox[open]) { overflow: hidden; }
   font-size: 11px; font-weight: 650; white-space: nowrap;
 }
 .store-service-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 10px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 10px;
 }
 .store-service-card {
-  display: grid; align-content: start; gap: 3px; min-width: 0; padding: 13px 14px;
-  border: 1px solid var(--border); border-radius: 14px; background: var(--surface);
+  display: flex; align-items: flex-start; gap: 11px; min-width: 0; padding: 12px;
+  border: 1px solid var(--border); border-radius: 15px; background: var(--surface);
+  color: inherit; text-align: left; cursor: pointer;
+  transition: border-color .15s var(--ease-out), background-color .15s var(--ease-out);
 }
+.store-service-card:hover { border-color: color-mix(in srgb, var(--accent) 32%, var(--border)); background: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
+.store-service-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.store-service-card__logo {
+  display: grid; place-items: center; flex: none; width: 42px; height: 42px;
+  overflow: hidden; border-radius: 12px; color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+}
+.store-service-card__logo img { width: 100%; height: 100%; object-fit: contain; padding: 8px; box-sizing: border-box; }
+.store-service-card__logo .store-app-icon { width: 100%; height: 100%; border-radius: 0; }
+.store-service-card__body { display: grid; align-content: start; gap: 2px; min-width: 0; flex: 1; }
 .store-service-card__role {
   color: var(--accent); font-size: 11px; font-weight: 700;
   letter-spacing: .05em; text-transform: uppercase;
 }
-.store-service-card strong { font-size: 14px; font-weight: 650; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.store-service-card strong { font-size: 13.5px; font-weight: 650; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .store-service-card code { color: var(--store-muted); font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
 .store-service-card small { color: var(--store-muted); font-size: 11.5px; line-height: 1.4; }
+.store-service-card__more {
+  display: grid; place-items: center; flex: none; width: 25px; height: 25px;
+  margin-top: 1px; border-radius: 50%; color: var(--store-muted);
+  background: var(--surface);
+}
+.store-service-card:hover .store-service-card__more { color: var(--accent); }
+.store-service-card__more svg { width: 12px; height: 12px; }
+
+.store-service-dialog { width: min(560px, calc(100vw - 28px)); }
+.store-service-dialog__identity { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.store-service-dialog__logo { width: 54px; height: 54px; border-radius: 15px; }
+.store-service-dialog__logo img { padding: 10px; }
+.store-service-dialog__summary { margin: 0; color: var(--store-muted); font-size: 14px; line-height: 1.6; }
+.store-service-dialog__facts {
+  display: grid; gap: 9px; margin: 0; padding: 14px 15px;
+  border-radius: 14px; background: var(--surface);
+}
+.store-service-dialog__facts > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 12.5px; }
+.store-service-dialog__facts dt { color: var(--store-muted); }
+.store-service-dialog__facts dd { margin: 0; text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+.store-service-dialog__facts code { font-size: 11.5px; font-weight: 500; }
+.store-service-dialog__actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 
 /* Runtime label above a permission card on the catalog page. */
 .permission-slot { display: grid; gap: 6px; align-content: start; }
