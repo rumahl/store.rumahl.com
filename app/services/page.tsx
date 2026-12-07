@@ -1,5 +1,6 @@
 import type {Metadata} from "next";
 import Link from "next/link";
+import {CategoryIcon} from "@/components/CategoryIcon";
 import {ServiceCard} from "@/components/ServiceCard";
 import {getCatalog} from "@/lib/catalog";
 import {serviceEntries} from "@/lib/services";
@@ -46,13 +47,13 @@ export default async function ServicesPage() {
     <div className="store-catalog-groups">
       {installable.length
         ? <section data-wide="true">
-            <h2 className="store-catalog-category-title">Available as a service</h2>
+            <h2><span className="store-catalog-category-title" data-tone="violet"><span><CategoryIcon category="Services" /></span>Available as a service</span></h2>
             <div className="store-app-list-grid">{installable.map((entry) => <ServiceCard key={entry.kind} entry={entry} />)}</div>
           </section>
         : null}
       {bundled.length
         ? <section data-wide="true">
-            <h2 className="store-catalog-category-title">Bundled only</h2>
+            <h2><span className="store-catalog-category-title" data-tone="violet"><span><CategoryIcon category="Services" /></span>Bundled only</span></h2>
             <p className="store-section-lead">
               These services currently ship only inside the apps that use them. A standalone provider can be added later.
             </p>

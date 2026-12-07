@@ -430,9 +430,13 @@ code { font-family: var(--mono); font-size: .92em; }
 .store-theme-card {
   display: grid; grid-template-rows: auto 1fr; min-width: 0; overflow: hidden;
   border-radius: 22px; background: var(--surface);
-  transition: transform var(--duration-fast) var(--ease-out);
+  transition: transform var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
 }
 .store-theme-card:hover { transform: translateY(-2px); background: var(--store-highlight); }
+.store-catalog-groups .store-theme-card {
+  border: 1px solid var(--border); border-radius: 16px; background: var(--background);
+}
+.store-catalog-groups .store-theme-card:hover { background: color-mix(in srgb, var(--tone) 6%, var(--background)); }
 .store-theme-card__preview { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--store-soft); }
 .store-theme-card__preview img {
   width: 100%; height: 100%; object-fit: cover;
@@ -584,16 +588,6 @@ code { font-family: var(--mono); font-size: .92em; }
 .store-related { margin-top: 50px; padding-top: 30px; }
 
 /* Submit */
-.store-submit-grid {
-  width: min(100%, var(--store-max)); margin: 32px auto 0; padding-inline: var(--store-pad);
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
-}
-.store-submit-card {
-  display: grid; align-content: start; gap: 10px; padding: 28px;
-  border-radius: 18px; background: var(--surface);
-}
-.store-submit-card h2 { font-size: clamp(24px, 2.6vw, 30px); line-height: 1.1; letter-spacing: -.04em; }
-.store-submit-card p { color: var(--store-muted); font-size: 13.5px; line-height: 1.6; }
 .store-submit-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 4px; }
 .store-workflow {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;
@@ -605,7 +599,7 @@ code { font-family: var(--mono); font-size: .92em; }
 .store-workflow strong { font-size: 14px; font-weight: 650; }
 .store-workflow p { color: var(--store-muted); font-size: 12.5px; line-height: 1.5; }
 .store-workflow + .store-trust { margin-top: 20px; }
-.store-page-head + .store-section, .store-submit-grid + .store-section { width: min(100%, var(--store-max)); margin-inline: auto; padding-inline: var(--store-pad); }
+.store-page-head + .store-section { width: min(100%, var(--store-max)); margin-inline: auto; padding-inline: var(--store-pad); }
 
 /* Footer */
 .store-footer { margin-top: 48px; background: var(--surface); }
@@ -674,7 +668,6 @@ code { font-family: var(--mono); font-size: .92em; }
   .store-app-icon--xl { width: 68px; height: 68px; border-radius: 18px; font-size: 28px; }
   .store-gallery { grid-template-columns: 1fr; }
   .store-detail__aside { grid-template-columns: 1fr; }
-  .store-submit-grid { grid-template-columns: 1fr; }
   .store-workflow { grid-template-columns: 1fr; gap: 0; }
   .store-install-band { gap: 18px; }
 }
@@ -1384,8 +1377,6 @@ body:has(.rwds-dialog[open], .store-lightbox[open]) { overflow: hidden; }
 
 
 /* Permission catalog: one compact network matrix plus grouped cards. */
-.store-page-head--permissions { padding-bottom: 4px; }
-.permission-catalog { width: min(100%, var(--store-max)); margin-inline: auto; padding: 10px var(--store-pad) clamp(40px, 6vw, 74px); }
 .permission-count { color: var(--store-muted); font-size: 12px; }
 .permission-count strong { color: inherit; }
 .permission-jump { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
@@ -1611,3 +1602,8 @@ body:has(.rwds-dialog[open], .store-lightbox[open]) { overflow: hidden; }
 .store-service-icon img { width: 100%; height: 100%; object-fit: contain; padding: 9px; box-sizing: border-box; }
 .store-catalog-lead { max-width: 64ch; margin: 12px 0 0; color: var(--store-muted); font-size: 17px; line-height: 1.65; }
 .store-catalog-head .store-page-actions { margin-top: 18px; }
+
+.store-catalog-groups .permission-section { margin-top: 0; }
+.store-catalog-head .permission-count { margin: 12px 0 0; }
+.store-catalog-head .permission-jump { margin-top: 14px; }
+.store-app-gallery__fallback .store-theme-icon { margin-bottom: 4px; }

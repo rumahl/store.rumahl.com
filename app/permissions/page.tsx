@@ -77,24 +77,26 @@ const GROUPS = [
 const TOTAL = PLATFORM_PERMISSION_COUNT;
 
 export default function PermissionsPage() {
-  return <>
+  return <div className="store-catalog">
     <nav className="store-breadcrumb" aria-label="Breadcrumb">
       <Link href="/">Store</Link><span>/</span><Link href="/apps">Apps</Link><span>/</span><span>Permissions</span>
     </nav>
 
-    <section className="store-page-head store-page-head--permissions">
-      <span className="store-eyebrow">Platform</span>
-      <h1>All permissions, in plain language.</h1>
-      <p>A permission is a request, not a grant. The signed manifest declares it; the OS checks the live installation, account and session on every call. A signed package is not a certification.</p>
+    <header className="store-catalog-head">
+      <h1>Permissions<span>.</span></h1>
+      <p className="store-catalog-lead">
+        Every permission an app can request, in plain language. A permission is a request, not a grant.
+        The signed manifest declares it; the OS checks the live installation, account and session on every call.
+      </p>
       <p className="permission-count"><strong>{TOTAL}</strong> platform permissions · <strong>{NETWORK.length}</strong> network scopes.</p>
       <nav className="permission-jump" aria-label="Permission groups">
         <a href="#network">Network</a>
         {GROUPS.map((group) => <a key={group.id} href={`#${group.id}`}>{group.title}</a>)}
       </nav>
-    </section>
+    </header>
 
-    <div className="permission-catalog">
-      <section className="permission-section" id="network" aria-labelledby="network-title">
+    <div className="store-catalog-groups">
+      <section data-wide="true" id="network" className="store-app-section permission-section" aria-labelledby="network-title">
         <div className="permission-section__head">
           <h2 id="network-title">Network</h2>
           <span className="permission-section__count">3 scopes</span>
@@ -124,7 +126,7 @@ export default function PermissionsPage() {
         <p className="permission-section__note">Native apps can request full network access or none; a scoped permission is rejected because the OS cannot bound a host-networked process.</p>
       </section>
 
-      {GROUPS.map((group) => <section className="permission-section" id={group.id} key={group.id} aria-labelledby={`${group.id}-title`}>
+      {GROUPS.map((group) => <section data-wide="true" id={group.id} key={group.id} className="store-app-section permission-section" aria-labelledby={`${group.id}-title`}>
         <div className="permission-section__head">
           <h2 id={`${group.id}-title`}>{group.title}</h2>
           <span className="permission-section__count">{group.permissions.length} {group.permissions.length === 1 ? "permission" : "permissions"}</span>
@@ -135,5 +137,5 @@ export default function PermissionsPage() {
         </div>
       </section>)}
     </div>
-  </>;
+  </div>;
 }
