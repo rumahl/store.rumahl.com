@@ -3,6 +3,7 @@
 import {useEffect, useId, useRef, useState} from "react";
 import type {StoreApp, StoreAppRelease} from "@/lib/types";
 import {InstallDialog} from "@/components/InstallDialog";
+import {ReleaseNotes} from "@/components/ReleaseNotes";
 
 const releaseDate = new Intl.DateTimeFormat("en", {dateStyle: "medium", timeZone: "UTC"});
 const PREVIEW_COUNT = 1;
@@ -41,7 +42,9 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
       {index === 0 ? <span className="store-release-entry__current">Current</span> : <span className="store-release-entry__archived">Archived</span>}
       {release.publishedAt ? <time dateTime={release.publishedAt}>{releaseDate.format(new Date(release.publishedAt))}</time> : null}
     </div>
-    <p>{release.releaseNotes || "No release notes were supplied."}</p>
+    {release.releaseNotes.trim()
+      ? <ReleaseNotes source={release.releaseNotes} />
+      : <p>No release notes were supplied.</p>}
     <div className="store-release-entry__actions">
       {release.packageUrl
         ? <a className="store-release-entry__download" href={release.packageUrl} download={`${app.id}-${release.version}.package.json`} rel="noreferrer">Download package</a>
@@ -88,7 +91,7 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
         </div>
       </dialog>
     </> : <>
-      {app.releaseNotes ? <p>{app.releaseNotes}</p> : null}
+      {app.releaseNotes ? <ReleaseNotes source={app.releaseNotes} /> : null}
       <p>See the <a href={projectUrl} rel="noreferrer">project website</a> for releases.</p>
     </>}
   </section>;
