@@ -1030,6 +1030,12 @@ code { font-family: var(--mono); font-size: .92em; }
   font-size: 12px; font-weight: 650;
 }
 .store-app-list-card:hover .store-app-list-card__action { background: color-mix(in srgb, var(--tone) 21%, var(--surface)); }
+.store-app-list-card__services {
+  justify-self: start; margin-top: 1px; padding: 2px 7px;
+  border-radius: 999px; color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  font-size: 11px; font-weight: 650; line-height: 1.4;
+}
 @media (min-width: 980px) {
   .store-home-feed > section > .store-app-list-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -1307,6 +1313,25 @@ body:has(.rwds-dialog[open], .store-lightbox[open]) { overflow: hidden; }
 .permission-card ul { display: grid; gap: 3px; margin: 0; padding-left: 16px; color: var(--store-muted); font-size: 12px; line-height: 1.45; }
 
 .store-section-head-inline { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.store-service-count {
+  flex: none; padding: 3px 9px; border-radius: 999px;
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  font-size: 11px; font-weight: 650; white-space: nowrap;
+}
+.store-service-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 10px;
+}
+.store-service-card {
+  display: grid; align-content: start; gap: 3px; min-width: 0; padding: 13px 14px;
+  border: 1px solid var(--border); border-radius: 14px; background: var(--surface);
+}
+.store-service-card__role {
+  color: var(--accent); font-size: 11px; font-weight: 700;
+  letter-spacing: .05em; text-transform: uppercase;
+}
+.store-service-card strong { font-size: 14px; font-weight: 650; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.store-service-card code { color: var(--store-muted); font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
+.store-service-card small { color: var(--store-muted); font-size: 11.5px; line-height: 1.4; }
 
 /* Runtime label above a permission card on the catalog page. */
 .permission-slot { display: grid; gap: 6px; align-content: start; }

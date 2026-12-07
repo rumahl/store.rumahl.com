@@ -1,6 +1,6 @@
 import {promises as fs} from "node:fs";
 import path from "node:path";
-import type {Catalog, Editorial, EditorialCollection, EditorialFeature, EditorialHero, StoreApp, StoreAppRelease, StoreTheme} from "./types";
+import type {Catalog, Editorial, EditorialCollection, EditorialFeature, EditorialHero, StoreApp, StoreAppRelease, StoreAppService, StoreTheme} from "./types";
 
 const DEFAULT_CATALOG_URL = "https://raw.githubusercontent.com/rumahl/apps/main/store.json";
 const MAX_CATALOG_BYTES = 2 * 1024 * 1024;
@@ -139,11 +139,30 @@ function normalizeVersionHistory(value: unknown, base: string): StoreAppRelease[
   return releases;
 }
 
+function normalizeServices(value: unknown): StoreAppService[] {
+  if (!Array.isArray(value)) return [];
+  const services: StoreAppService[] = [];
+  const seen = new Set<string>();
+  for (const item of value.slice(0, 8)) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const record = item as Record<string, unknown>;
+    const id = text(record.id, 64);
+    const image = text(record.image, 512);
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(id) || seen.has(id)) continue;
+    if (!image || !/^[A-Za-z0-9][A-Za-z0-9._/:@-]*$/.test(image)) continue;
+    const dependsOn = stringList(record.dependsOn, 8, 64).filter((dependency) => dependency !== id && !seen.has(dependency));
+    services.push({id, image, ...(dependsOn.length ? {dependsOn} : {})});
+    seen.add(id);
+  }
+  return services;
+}
+
 function normalizeApp(value: unknown, base: string): StoreApp {
   const app = record(value);
   const id = requiredText(app.id, 255);
   if (!APP_ID.test(id)) throw new CatalogUnavailableError("Catalog contains an invalid app id.");
   const versionHistory = normalizeVersionHistory(app.versionHistory, base);
+  const services = normalizeServices(app.services);
   return {
     id,
     title: requiredText(app.title, 256),
@@ -187,6 +206,7 @@ function normalizeApp(value: unknown, base: string): StoreApp {
     fullAccess: app.fullAccess === true,
     runtime: text(app.runtime, 32, "web"),
     lifecycle: text(app.lifecycle, 32, "on-demand"),
+    ...(services.length ? {services} : {}),
     showcase: app.showcase === true,
     availableAt: text(app.availableAt, 40) || null,
     ...(text(app.availabilityNote, 160) ? {availabilityNote: text(app.availabilityNote, 160)} : {}),

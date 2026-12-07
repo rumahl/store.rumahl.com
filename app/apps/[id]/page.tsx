@@ -4,6 +4,7 @@ import {notFound} from "next/navigation";
 import {AppIcon} from "@/components/AppIcon";
 import {AppGallery} from "@/components/AppGallery";
 import {AppTechnicalDetails} from "@/components/AppTechnicalDetails";
+import {RuntimeServices} from "@/components/RuntimeServices";
 import {PermissionCards} from "@/components/PermissionCards";
 import {AppVersionHistory} from "@/components/AppVersionHistory";
 import {AppListCard} from "@/components/AppListCard";
@@ -87,6 +88,9 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
         {app.showcase
           ? <div><dt>Availability</dt><dd><UpcomingAvailability availableAt={app.availableAt} note={app.availabilityNote} /></dd></div>
           : <div><dt>Runtime</dt><dd>{runtimeLabel(app.runtime)}</dd></div>}
+        {!app.showcase && app.runtime === "container" && app.services?.length
+          ? <div><dt>Containers</dt><dd>{app.services.length}</dd></div>
+          : null}
         <div><dt>Developer</dt><dd>{app.developer || app.publisher
           ? <><Link href={developerHref(app.developer || app.publisher)}>{app.developer || app.publisher}</Link>{app.developerVerified ? <VerifiedBadge short /> : null}</>
           : "—"}</dd></div>
@@ -124,6 +128,7 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
               : <p>{(prose.join(" ") || app.summary || "No description was provided by the publisher.")}</p>}
           </section>
 
+          <RuntimeServices app={app} />
           <PermissionCards permissions={app.permissions} runtime={app.runtime} />
           <AppTechnicalDetails app={app} />
         </div>

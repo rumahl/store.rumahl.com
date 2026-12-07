@@ -8,6 +8,13 @@ export interface StoreAppRelease {
   signed?: boolean;
 }
 
+export interface StoreAppService {
+  id: string;
+  /** Pinned container image reference; the digest is authoritative. */
+  image: string;
+  dependsOn?: string[];
+}
+
 export interface StoreApp {
   id: string;
   title: string;
@@ -48,6 +55,8 @@ export interface StoreApp {
   fullAccess: boolean;
   runtime: string;
   lifecycle: string;
+  /** Container services the app installs, including its main container. */
+  services?: StoreAppService[];
   /** A curated upcoming release using a real project, without a signed package. */
   showcase: boolean;
   /** ISO 8601 timestamp when the upcoming release is expected, when known. */
