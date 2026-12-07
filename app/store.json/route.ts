@@ -9,7 +9,7 @@ export async function GET() {
     const catalog = await getCatalog();
     return NextResponse.json(catalog, {
       headers: {
-        "Cache-Control": "public, max-age=300, stale-while-revalidate=600",
+        "Cache-Control": "public, max-age=60, stale-while-revalidate=120",
         "Access-Control-Allow-Origin": "*",
         "Access-Control-Allow-Methods": "GET, OPTIONS",
         "X-Content-Type-Options": "nosniff",

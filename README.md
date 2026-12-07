@@ -112,6 +112,7 @@ Useful environment variables:
 ```sh
 CATALOG_URL=https://raw.githubusercontent.com/rumahl/apps/main/store.json
 STORE_SOURCE_URL=https://store.rumahl.com/api/catalog
+# CATALOG_GITHUB_TOKEN=github_pat_read_only_contents
 # CATALOG_FILE=./data/demo-store.json
 # STORE_DEMO=1
 ```
@@ -128,9 +129,13 @@ release note is **data**, not code, so the storefront does **not** need to be
 rebuilt or redeployed for it.
 
 - **Default remote catalog:** the app fetches
-  `https://raw.githubusercontent.com/rumahl/apps/main/store.json`, caches it for
-  five minutes (`revalidate: 300`) and sends `Cache-Control: max-age=300,
-  stale-while-revalidate=600`. A new release appears within that window; a
+  `https://raw.githubusercontent.com/rumahl/apps/main/store.json`. Without a
+  token it caches the raw file for five minutes. Set
+  `CATALOG_GITHUB_TOKEN` (or `GITHUB_TOKEN`) to a read-only token with
+  **Contents: read** on `rumahl/apps`; the store then reads the GitHub contents
+  API instead, which refreshes every 60 seconds, and keeps its own fetch cache
+  for 30 seconds. Responses carry `Cache-Control: max-age=60,
+  stale-while-revalidate=120`. A new release appears within that window; a
   deployment is not required.
 - **Self-hosted `CATALOG_FILE`:** a local Node deployment can read the generated
   file directly. The next request after the file changes sees the new app.
@@ -228,8 +233,10 @@ The app needs Node.js 22.14 or newer and outbound HTTPS access to
 `raw.githubusercontent.com`.
 
 **Vercel:** import this repository as a Next.js project. The default catalog is
-the public `rumahl/apps` raw catalog; set `CATALOG_URL` only to override it. Do
-not set `CATALOG_FILE` on Vercel.
+the public `rumahl/apps` raw catalog; set `CATALOG_URL` only to override it. Set
+`CATALOG_GITHUB_TOKEN` to a read-only GitHub token for one-minute catalog
+freshness; without it the raw CDN can lag up to five minutes. Do not set
+`CATALOG_FILE` on Vercel.
 
 **Self-hosted Node:**
 

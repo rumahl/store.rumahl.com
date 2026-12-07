@@ -373,28 +373,78 @@ async function readDemo(): Promise<Catalog> {
   return {...catalog, demo: true};
 }
 
+const GITHUB_API = "https://api.github.com";
+
+/**
+ * Maps a public raw.githubusercontent.com URL to the GitHub contents API.
+ * The API is refreshed every 60 seconds, while the raw CDN keeps a five-minute
+ * copy. A read-only token keeps the store close to the catalog commit.
+ */
+function githubContentsUrl(raw: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" || url.hostname !== "raw.githubusercontent.com") return null;
+  const parts = url.pathname.split("/").filter(Boolean);
+  if (parts.length < 4) return null;
+  const [owner, repo, ref, ...rest] = parts;
+  return `${GITHUB_API}/repos/${encodeURIComponent(owner!)}/${encodeURIComponent(repo!)}/contents/${rest.map(encodeURIComponent).join("/")}?ref=${encodeURIComponent(ref!)}`;
+}
+
+function catalogGithubToken(): string {
+  return (process.env.CATALOG_GITHUB_TOKEN || process.env.GITHUB_TOKEN || "").trim();
+}
+
+/**
+ * Reads a published catalog file, preferring the GitHub contents API when a
+ * token is available. The API has a 60-second cache; the raw CDN has five
+ * minutes. Both return the exact published bytes.
+ */
+async function fetchPublishedBytes(source: string, accept: string): Promise<Uint8Array> {
+  const token = catalogGithubToken();
+  const api = token ? githubContentsUrl(source) : null;
+  if (api) {
+    try {
+      const response = await fetch(api, {
+        headers: {
+          accept: "application/vnd.github.raw+json",
+          authorization: `Bearer ${token}`,
+          "x-github-api-version": "2022-11-28",
+        },
+        next: {revalidate: 30},
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (response.ok) return new Uint8Array(await response.arrayBuffer());
+    } catch {
+      // Fall through to the public raw source.
+    }
+  }
+
+  const response = await fetch(source, {
+    headers: {accept},
+    next: {revalidate: 60},
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) throw new CatalogUnavailableError();
+  return new Uint8Array(await response.arrayBuffer());
+}
+
 export async function getCatalog(): Promise<Catalog> {
   const file = process.env.CATALOG_FILE?.trim();
   if (file) {
     return parseBytes(await fs.readFile(path.resolve(file)), "https://raw.githubusercontent.com/rumahl/apps/main/store.json");
   }
   const source = catalogSource();
-  let response: Response;
+  let bytes: Uint8Array;
   try {
-    response = await fetch(source, {
-      headers: {accept: "application/json"},
-      next: {revalidate: 300},
-      signal: AbortSignal.timeout(10_000),
-    });
+    bytes = await fetchPublishedBytes(source, "application/json");
   } catch {
     if (process.env.NODE_ENV !== "production" || process.env.STORE_DEMO === "1") return readDemo();
     throw new CatalogUnavailableError();
   }
-  if (!response.ok) {
-    if (process.env.NODE_ENV !== "production" || process.env.STORE_DEMO === "1") return readDemo();
-    throw new CatalogUnavailableError();
-  }
-  const bytes = new Uint8Array(await response.arrayBuffer());
   try {
     return await parseBytes(bytes, source);
   } catch (error) {
@@ -426,20 +476,9 @@ export async function catalogBytes(): Promise<ArrayBuffer> {
     const bytes = await fs.readFile(path.resolve(file));
     return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
   }
-  let response: Response;
-  try {
-    response = await fetch(catalogSource(), {
-      headers: {accept: "application/json"},
-      next: {revalidate: 300},
-      signal: AbortSignal.timeout(10_000),
-    });
-  } catch {
-    throw new CatalogUnavailableError();
-  }
-  if (!response.ok) throw new CatalogUnavailableError();
-  const bytes = await response.arrayBuffer();
-  if (bytes.byteLength > MAX_CATALOG_BYTES) throw new CatalogUnavailableError();
-  return bytes;
+  const fetched = await fetchPublishedBytes(catalogSource(), "application/json");
+  if (fetched.byteLength > MAX_CATALOG_BYTES) throw new CatalogUnavailableError();
+  return fetched.buffer.slice(fetched.byteOffset, fetched.byteOffset + fetched.byteLength) as ArrayBuffer;
 }
 
 function catalogSignatureSource(): string {
@@ -460,18 +499,7 @@ export async function catalogSignatureBytes(): Promise<ArrayBuffer> {
     const bytes = await fs.readFile(path.resolve(file));
     return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
   }
-  let response: Response;
-  try {
-    response = await fetch(catalogSignatureSource(), {
-      headers: {accept: "application/json"},
-      next: {revalidate: 300},
-      signal: AbortSignal.timeout(10_000),
-    });
-  } catch {
-    throw new CatalogUnavailableError();
-  }
-  if (!response.ok) throw new CatalogUnavailableError();
-  const bytes = await response.arrayBuffer();
-  if (bytes.byteLength > 64 * 1024) throw new CatalogUnavailableError();
-  return bytes;
+  const fetched = await fetchPublishedBytes(catalogSignatureSource(), "application/json");
+  if (fetched.byteLength > 64 * 1024) throw new CatalogUnavailableError();
+  return fetched.buffer.slice(fetched.byteOffset, fetched.byteOffset + fetched.byteLength) as ArrayBuffer;
 }
