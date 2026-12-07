@@ -8,11 +8,30 @@ export interface StoreAppRelease {
   signed?: boolean;
 }
 
+export interface StoreAppServiceSharingEnv {
+  host?: string;
+  port?: string;
+  database?: string;
+  user?: string;
+  password?: string;
+}
+
 export interface StoreAppService {
   id: string;
   /** Pinned container image reference; the digest is authoritative. */
   image: string;
+  /** Stable service kind used to match a shared provider, such as postgresql. */
+  kind?: string;
+  /** Whether apps may use one shared provider instance instead of a private copy. */
+  shareable?: boolean;
+  /** Environment variables a shared provider must fill in. */
+  sharingEnv?: StoreAppServiceSharingEnv;
   dependsOn?: string[];
+}
+
+export interface StoreAppServiceProvider {
+  kind: string;
+  isolation: "database" | "keyspace";
 }
 
 export interface StoreApp {
@@ -57,6 +76,8 @@ export interface StoreApp {
   lifecycle: string;
   /** Container services the app installs, including its main container. */
   services?: StoreAppService[];
+  /** Set when this app is itself a shared service provider. */
+  service?: StoreAppServiceProvider;
   /** A curated upcoming release using a real project, without a signed package. */
   showcase: boolean;
   /** ISO 8601 timestamp when the upcoming release is expected, when known. */

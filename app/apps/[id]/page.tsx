@@ -5,6 +5,7 @@ import {AppIcon} from "@/components/AppIcon";
 import {AppGallery} from "@/components/AppGallery";
 import {AppTechnicalDetails} from "@/components/AppTechnicalDetails";
 import {RuntimeServices} from "@/components/RuntimeServices";
+import {ServiceConsumers} from "@/components/ServiceConsumers";
 import {PermissionCards} from "@/components/PermissionCards";
 import {AppVersionHistory} from "@/components/AppVersionHistory";
 import {AppListCard} from "@/components/AppListCard";
@@ -19,6 +20,7 @@ import {developerHref, githubProfile, maintainerHref, maintainerLogin} from "@/l
 import {SignedBadge} from "@/components/SignedBadge";
 import {VerifiedBadge} from "@/components/VerifiedBadge";
 import {runtimeLabel} from "@/lib/editorial";
+import {serviceEntry} from "@/lib/services";
 import {categoryHref} from "@/lib/taxonomy";
 
 export const dynamic = "force-dynamic";
@@ -48,6 +50,8 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
   const projectUrl = app.sourceUrl ?? app.packageUrl;
   const artwork = app.iconUrl ?? app.screenshots[0];
   const category = app.categories[0];
+  const sharedService = app.service ? serviceEntry(catalog, app.service.kind) : undefined;
+  const shareableServices = (app.services ?? []).filter((service) => service.kind && service.shareable !== false).length;
   return <>
     <nav className="store-breadcrumb" aria-label="Breadcrumb">
       <Link href="/">Store</Link><span>/</span><Link href="/apps">Apps</Link><span>/</span><span>{app.title}</span>
@@ -91,6 +95,12 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
         {!app.showcase && app.runtime === "container" && app.services?.length
           ? <div><dt>Containers</dt><dd>{app.services.length}</dd></div>
           : null}
+        {!app.showcase && shareableServices
+          ? <div><dt>Shareable</dt><dd>{shareableServices} of {app.services?.length} containers</dd></div>
+          : null}
+        {app.service
+          ? <div><dt>Service</dt><dd><Link href={`/services/${app.service.kind}`}>{app.service.kind}</Link> · {app.service.isolation === "database" ? "Database per app" : "Keyspace per app"}</dd></div>
+          : null}
         <div><dt>Developer</dt><dd>{app.developer || app.publisher
           ? <><Link href={developerHref(app.developer || app.publisher)}>{app.developer || app.publisher}</Link>{app.developerVerified ? <VerifiedBadge short /> : null}</>
           : "—"}</dd></div>
@@ -129,6 +139,7 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
           </section>
 
           <RuntimeServices app={app} />
+          {sharedService ? <ServiceConsumers entry={sharedService} /> : null}
           <PermissionCards permissions={app.permissions} runtime={app.runtime} />
           <AppTechnicalDetails app={app} />
         </div>

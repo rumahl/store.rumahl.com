@@ -13,9 +13,11 @@ export function AppListCard({app}: {app: StoreApp}) {
       <span className="store-app-list-card__title"><strong>{app.title}</strong>{app.developerVerified ? <VerifiedBadge compact /> : null}{app.signed && !app.showcase ? <SignedBadge signed compact /> : null}</span>
       <span className="store-app-list-card__summary">{app.summary || app.categories[0] || "App for rumahl OS"}</span>
       {app.showcase ? <span className="store-app-list-card__availability">Upcoming release · {availabilityLabel(app.availableAt, app.availabilityNote)}</span> : null}
-      {!app.showcase && app.runtime === "container" && containerCount > 1
-        ? <span className="store-app-list-card__services">{containerCount} containers</span>
-        : null}
+      {!app.showcase && app.service
+        ? <span className="store-app-list-card__services">Shared service · {app.service.isolation === "database" ? "database per app" : "keyspace per app"}</span>
+        : !app.showcase && app.runtime === "container" && containerCount > 1
+          ? <span className="store-app-list-card__services">{containerCount} containers</span>
+          : null}
     </span>
     <span className="store-app-list-card__action" aria-hidden="true">View</span>
   </Link>;

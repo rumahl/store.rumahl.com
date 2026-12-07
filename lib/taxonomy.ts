@@ -6,6 +6,7 @@ const descriptions: Record<string, string> = {
   "Networking": "Private access, name resolution and network services for your home.",
   "Productivity": "Notes, tasks, documents and everyday tools without the cloud.",
   "Security": "Passwords and network protection you keep in your own hands.",
+  "Services": "Shared databases, caches and other building blocks that apps can use together.",
   "Sync & Backup": "Keep devices in step and keep the copies where you decide.",
   "Utilities": "Small tools that do one job well on rumahl OS.",
 };

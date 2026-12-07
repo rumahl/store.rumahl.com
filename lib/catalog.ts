@@ -1,6 +1,6 @@
 import {promises as fs} from "node:fs";
 import path from "node:path";
-import type {Catalog, Editorial, EditorialCollection, EditorialFeature, EditorialHero, StoreApp, StoreAppRelease, StoreAppService, StoreTheme} from "./types";
+import type {Catalog, Editorial, EditorialCollection, EditorialFeature, EditorialHero, StoreApp, StoreAppRelease, StoreAppService, StoreAppServiceProvider, StoreTheme} from "./types";
 
 const DEFAULT_CATALOG_URL = "https://raw.githubusercontent.com/rumahl/apps/main/store.json";
 const MAX_CATALOG_BYTES = 2 * 1024 * 1024;
@@ -139,6 +139,20 @@ function normalizeVersionHistory(value: unknown, base: string): StoreAppRelease[
   return releases;
 }
 
+const SERVICE_ID = /^[a-z][a-z0-9-]{0,62}$/;
+const SERVICE_ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,127}$/;
+
+function normalizeSharingEnv(value: unknown): StoreAppService["sharingEnv"] | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const record = value as Record<string, unknown>;
+  const result: NonNullable<StoreAppService["sharingEnv"]> = {};
+  for (const key of ["host", "port", "database", "user", "password"] as const) {
+    const name = text(record[key], 128);
+    if (name && SERVICE_ENV_NAME.test(name)) result[key] = name;
+  }
+  return Object.keys(result).length ? result : undefined;
+}
+
 function normalizeServices(value: unknown): StoreAppService[] {
   if (!Array.isArray(value)) return [];
   const services: StoreAppService[] = [];
@@ -150,11 +164,31 @@ function normalizeServices(value: unknown): StoreAppService[] {
     const image = text(record.image, 512);
     if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(id) || seen.has(id)) continue;
     if (!image || !/^[A-Za-z0-9][A-Za-z0-9._/:@-]*$/.test(image)) continue;
+    const kind = text(record.kind, 64);
+    const shareable = record.shareable === true ? true : record.shareable === false ? false : undefined;
+    const sharingEnv = normalizeSharingEnv(record.sharingEnv);
     const dependsOn = stringList(record.dependsOn, 8, 64).filter((dependency) => dependency !== id && !seen.has(dependency));
-    services.push({id, image, ...(dependsOn.length ? {dependsOn} : {})});
+    services.push({
+      id,
+      image,
+      ...(kind && SERVICE_ID.test(kind) ? {kind} : {}),
+      ...(shareable !== undefined ? {shareable} : {}),
+      ...(sharingEnv ? {sharingEnv} : {}),
+      ...(dependsOn.length ? {dependsOn} : {}),
+    });
     seen.add(id);
   }
   return services;
+}
+
+function normalizeServiceProvider(value: unknown): StoreAppServiceProvider | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const record = value as Record<string, unknown>;
+  const kind = text(record.kind, 64);
+  const isolation = record.isolation;
+  if (!kind || !SERVICE_ID.test(kind)) return null;
+  if (isolation !== "database" && isolation !== "keyspace") return null;
+  return {kind, isolation};
 }
 
 function normalizeApp(value: unknown, base: string): StoreApp {
@@ -163,6 +197,7 @@ function normalizeApp(value: unknown, base: string): StoreApp {
   if (!APP_ID.test(id)) throw new CatalogUnavailableError("Catalog contains an invalid app id.");
   const versionHistory = normalizeVersionHistory(app.versionHistory, base);
   const services = normalizeServices(app.services);
+  const service = normalizeServiceProvider(app.service);
   return {
     id,
     title: requiredText(app.title, 256),
@@ -207,6 +242,7 @@ function normalizeApp(value: unknown, base: string): StoreApp {
     runtime: text(app.runtime, 32, "web"),
     lifecycle: text(app.lifecycle, 32, "on-demand"),
     ...(services.length ? {services} : {}),
+    ...(service ? {service} : {}),
     showcase: app.showcase === true,
     availableAt: text(app.availableAt, 40) || null,
     ...(text(app.availabilityNote, 160) ? {availabilityNote: text(app.availabilityNote, 160)} : {}),

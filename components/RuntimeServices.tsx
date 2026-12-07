@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {useEffect, useId, useRef, useState} from "react";
 import {AppIcon} from "@/components/AppIcon";
 import {ArrowIcon} from "@/components/ArrowIcon";
@@ -31,12 +32,14 @@ function fallbackName(service: StoreAppService): string {
 
 interface ServiceView {
   id: string;
+  kind: string | null;
   role: string;
   name: string;
   summary: string;
   projectUrl: string | null;
   logo: string | null;
   appIcon: boolean;
+  shareable: boolean;
   image: string;
   dependsOn: string[];
 }
@@ -59,8 +62,10 @@ function viewFor(service: StoreAppService, app: StoreApp, services: readonly Sto
     return dependencyFact?.name ?? (id === "main" || id === "app" ? app.title : fallbackName(dependency));
   });
 
+  const kind = fact?.kind ?? service.kind ?? null;
   return {
     id: service.id,
+    kind,
     role: roleFor(service),
     name: isApp ? app.title : fact?.name ?? fallbackName(service),
     summary: isApp
@@ -69,6 +74,7 @@ function viewFor(service: StoreAppService, app: StoreApp, services: readonly Sto
     projectUrl: isApp ? app.sourceUrl : fact?.projectUrl ?? null,
     logo: fact?.logo ?? null,
     appIcon: isApp,
+    shareable: !isApp && fact !== null && service.shareable !== false,
     image: service.image,
     dependsOn: dependencies,
   };
@@ -120,7 +126,14 @@ export function RuntimeServices({app}: {app: StoreApp}) {
               : <ContainerGlyph />}
         </span>
         <span className="store-service-card__body">
-          <span className="store-service-card__role">{view.role}</span>
+          <span className="store-service-card__eyebrow">
+            <span className="store-service-card__role">{view.role}</span>
+            {view.role !== "App"
+              ? <span className="store-service-card__sharing" data-shareable={view.shareable}>
+                  {view.shareable ? "Shareable" : "Dedicated"}
+                </span>
+              : null}
+          </span>
           <strong>{view.name}</strong>
           <code title={view.image}>{repositoryOf(view.image)}</code>
           {view.dependsOn.length ? <small>Starts after {view.dependsOn.join(", ")}</small> : null}
@@ -158,10 +171,16 @@ export function RuntimeServices({app}: {app: StoreApp}) {
         <dl className="store-service-dialog__facts">
           <div><dt>Used by</dt><dd>{app.title}</dd></div>
           <div><dt>Container image</dt><dd><code title={selected.image}>{repositoryOf(selected.image)}</code></dd></div>
+          {selected.role !== "App"
+            ? <div><dt>Sharing</dt><dd>{selected.shareable ? "Can be shared across apps" : "Stays private to this app"}</dd></div>
+            : null}
           {selected.dependsOn.length ? <div><dt>Starts after</dt><dd>{selected.dependsOn.join(", ")}</dd></div> : null}
         </dl>
 
         <div className="store-service-dialog__actions">
+          {selected.kind
+            ? <Link className="rwds-button" data-variant="secondary" href={`/services/${selected.kind}`}>Service details <ArrowIcon /></Link>
+            : null}
           {selected.projectUrl
             ? <a className="rwds-button" data-variant="secondary" href={selected.projectUrl} target="_blank" rel="noreferrer noopener">Open project <ArrowIcon /></a>
             : null}

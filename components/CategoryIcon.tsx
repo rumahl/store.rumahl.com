@@ -11,6 +11,7 @@ function glyph(category: string) {
   if (value.includes("all") || value.includes("app")) return <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>;
   if (/\bai\b/.test(value)) return <><path d="M11 3.5 13 9l5.5 2-5.5 2-2 5.5-2-5.5-5.5-2L9 9Z" /><path d="M18 6h4m-2-2v4M18 18h4m-2-2v4" /></>;
   if (value.includes("network")) return <><rect x="9" y="3" width="6" height="5" rx="1" /><rect x="3" y="16" width="6" height="5" rx="1" /><rect x="15" y="16" width="6" height="5" rx="1" /><path d="M12 8v4M6 16v-4h12v4" /></>;
+  if (value.includes("service") || value.includes("database") || value.includes("cache")) return <><ellipse cx="12" cy="5.5" rx="7" ry="3" /><path d="M5 5.5v13c0 1.7 3.1 3 7 3s7-1.3 7-3v-13" /><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" /></>;
   if (value.includes("home") || value.includes("automation")) return <><path d="M4 11.5 12 5l8 6.5" /><path d="M6 10.5V20h12v-9.5" /><path d="M10 20v-5h4v5" /></>;
   if (value.includes("media") || value.includes("video") || value.includes("music")) return <><circle cx="12" cy="12" r="8.5" /><path d="m10 8.8 5 3.2-5 3.2Z" /></>;
   if (value.includes("file") || value.includes("data") || value.includes("cloud")) return <><path d="M3.5 7.5h6l2-2h9v13h-17Z" /><path d="M3.5 9.5h17" /></>;
