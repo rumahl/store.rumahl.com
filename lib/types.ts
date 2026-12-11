@@ -1,3 +1,10 @@
+export interface StoreAppSecurity {
+  /** Public advisory identifier, such as a GHSA or CVE id. */
+  advisory?: string;
+  severity?: "critical" | "high" | "medium" | "low";
+  summary?: string;
+}
+
 export interface StoreAppRelease {
   version: string;
   releaseNotes: string;
@@ -6,6 +13,8 @@ export interface StoreAppRelease {
   packageUrl?: string;
   /** The catalog carries a verified signature for this version. */
   signed?: boolean;
+  /** The release fixes a known vulnerability. */
+  security?: StoreAppSecurity;
 }
 
 export interface StoreAppServiceSharingEnv {

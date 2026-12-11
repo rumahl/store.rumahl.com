@@ -901,6 +901,23 @@ code { font-family: var(--mono); font-size: .92em; }
   padding: 1px 6px; border-radius: var(--radius-pill); font-size: 10px; font-weight: 650;
   color: var(--store-muted); background: var(--store-highlight);
 }
+.store-release-entry__security {
+  padding: 1px 6px; border-radius: var(--radius-pill); font-size: 10px; font-weight: 700;
+  letter-spacing: .04em; text-transform: uppercase;
+  color: color-mix(in srgb, #c45d3a 86%, var(--foreground));
+  background: color-mix(in srgb, #c45d3a 14%, var(--surface));
+}
+.store-release-entry__security[data-severity="critical"] {
+  color: color-mix(in srgb, #c23b3b 90%, var(--foreground));
+  background: color-mix(in srgb, #c23b3b 16%, var(--surface));
+}
+.store-release-entry__security[data-severity="medium"],
+.store-release-entry__security[data-severity="low"] {
+  color: color-mix(in srgb, #b07a1f 88%, var(--foreground));
+  background: color-mix(in srgb, #b07a1f 14%, var(--surface));
+}
+.store-release-entry__security-note { margin-top: 3px; color: var(--store-muted); font-size: 12px; line-height: 1.45; }
+.store-release-entry__security-note code { font-size: 11px; }
 .store-version-history__more { margin-top: 12px; width: auto; }
 .store-version-dialog { width: min(620px, calc(100vw - 32px)); }
 .store-version-dialog__lead { color: var(--store-muted); font-size: 13.5px; line-height: 1.6; }

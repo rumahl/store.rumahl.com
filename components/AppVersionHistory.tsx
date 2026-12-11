@@ -31,6 +31,7 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
       publishedAt: current?.publishedAt,
       packageUrl: current?.packageUrl ?? app.packageUrl,
       signed: current?.signed ?? app.signed,
+      ...(current?.security ? {security: current.security} : {}),
     },
     ...history.filter((release) => release.version !== app.version),
   ];
@@ -40,8 +41,22 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
     <div className="store-release-entry__heading">
       <strong>{/^v\d/i.test(release.version) ? release.version : `v${release.version}`}</strong>
       {index === 0 ? <span className="store-release-entry__current">Current</span> : <span className="store-release-entry__archived">Archived</span>}
+      {release.security
+        ? <span
+            className="store-release-entry__security"
+            data-severity={release.security.severity ?? "medium"}
+            title={release.security.advisory ? `Security advisory ${release.security.advisory}` : "Security patch"}
+          >Security patch</span>
+        : null}
       {release.publishedAt ? <time dateTime={release.publishedAt}>{releaseDate.format(new Date(release.publishedAt))}</time> : null}
     </div>
+    {release.security?.summary || release.security?.advisory
+      ? <p className="store-release-entry__security-note">
+          {release.security.summary}
+          {release.security.summary && release.security.advisory ? " " : null}
+          {release.security.advisory ? <code>{release.security.advisory}</code> : null}
+        </p>
+      : null}
     {release.releaseNotes.trim()
       ? <ReleaseNotes source={release.releaseNotes} />
       : <p>No release notes were supplied.</p>}

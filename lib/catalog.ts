@@ -108,11 +108,28 @@ function packageUrl(value: unknown, base: string): string {
   return url.href;
 }
 
+type SecuritySeverity = NonNullable<StoreAppRelease["security"]>["severity"];
+const SECURITY_SEVERITIES: ReadonlySet<string> = new Set(["critical", "high", "medium", "low"]);
+
+function normalizeSecurity(value: unknown): StoreAppRelease["security"] {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const record = value as Record<string, unknown>;
+  const advisory = text(record.advisory, 128);
+  const severity = text(record.severity, 16).toLowerCase();
+  const summary = text(record.summary, 500);
+  if (!advisory && !summary && !SECURITY_SEVERITIES.has(severity)) return undefined;
+  return {
+    ...(advisory ? {advisory} : {}),
+    ...(SECURITY_SEVERITIES.has(severity) ? {severity: severity as SecuritySeverity} : {}),
+    ...(summary ? {summary} : {}),
+  };
+}
+
 function normalizeVersionHistory(value: unknown, base: string): StoreAppRelease[] {
   if (!Array.isArray(value)) return [];
   const releases: StoreAppRelease[] = [];
   const seen = new Set<string>();
-  for (const item of value.slice(0, 30)) {
+  for (const item of value.slice(0, 256)) {
     if (!item || typeof item !== "object" || Array.isArray(item)) continue;
     const entry = item as Record<string, unknown>;
     const version = text(entry.version, 128);
@@ -128,12 +145,14 @@ function normalizeVersionHistory(value: unknown, base: string): StoreAppRelease[
       // Old catalog entries may not carry per-version package URLs. The
       // current package remains available as a fallback.
     }
+    const security = normalizeSecurity(entry.security);
     releases.push({
       version,
       releaseNotes: text(entry.releaseNotes, 6000),
       ...(publishedAt ? {publishedAt} : {}),
       ...(releasePackageUrl ? {packageUrl: releasePackageUrl} : {}),
       ...(entry.signed === true || entry.signed === false ? {signed: entry.signed} : {}),
+      ...(security ? {security} : {}),
     });
   }
   return releases;
