@@ -37,6 +37,13 @@ const FACTS: StoreServiceFact[] = [
     logo: "/services/redis.svg",
   },
   {
+    kind: "mongodb",
+    name: "MongoDB",
+    summary: "Document database for apps that store flexible, nested records.",
+    projectUrl: "https://www.mongodb.com/",
+    logo: "/services/mongodb.svg",
+  },
+  {
     kind: "mariadb",
     name: "MariaDB",
     summary: "Community-developed relational database compatible with MySQL.",
@@ -83,6 +90,8 @@ const REPOSITORIES = new Map<string, string>([
   ["library/redis", "redis"],
   ["mariadb", "mariadb"],
   ["library/mariadb", "mariadb"],
+  ["mongo", "mongodb"],
+  ["library/mongo", "mongodb"],
   ["mysql", "mysql"],
   ["library/mysql", "mysql"],
   ["rabbitmq", "rabbitmq"],

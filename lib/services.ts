@@ -68,6 +68,29 @@ export function serviceEntries(catalog: Catalog): StoreServiceUsage[] {
     }
   }
 
+  // A standalone provider is itself a service entry even when no published
+  // app declares a dependency on it yet.
+  for (const [kind, provider] of providers) {
+    if (groups.has(kind)) continue;
+    const fact = serviceFactForKind(kind);
+    if (!fact) continue;
+    groups.set(kind, {
+      kind,
+      name: fact.name,
+      summary: fact.summary,
+      projectUrl: fact.projectUrl,
+      logo: fact.logo,
+      apps: [],
+      usages: [],
+      dedicatedApps: [],
+      shareable: true,
+      provider,
+      providerService: provider.service,
+      isolation: provider.service?.isolation,
+      version: provider.version,
+    });
+  }
+
   for (const [kind, entry] of groups) {
     const provider = providers.get(kind);
     if (provider) {
