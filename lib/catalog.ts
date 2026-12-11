@@ -145,6 +145,12 @@ function normalizeVersionHistory(value: unknown, base: string): StoreAppRelease[
       // Old catalog entries may not carry per-version package URLs. The
       // current package remains available as a fallback.
     }
+    let releaseNotesUrl: string | undefined;
+    try {
+      releaseNotesUrl = entry.releaseNotesUrl === undefined ? undefined : packageUrl(entry.releaseNotesUrl, base);
+    } catch {
+      // A malformed notes URL must not make the whole catalog unavailable.
+    }
     const security = normalizeSecurity(entry.security);
     const line = text(entry.line, 64);
     const channel = text(entry.channel, 32);
@@ -153,6 +159,7 @@ function normalizeVersionHistory(value: unknown, base: string): StoreAppRelease[
       releaseNotes: text(entry.releaseNotes, 6000),
       ...(publishedAt ? {publishedAt} : {}),
       ...(releasePackageUrl ? {packageUrl: releasePackageUrl} : {}),
+      ...(releaseNotesUrl ? {releaseNotesUrl} : {}),
       ...(entry.signed === true || entry.signed === false ? {signed: entry.signed} : {}),
       ...(security ? {security} : {}),
       ...(line ? {line} : {}),

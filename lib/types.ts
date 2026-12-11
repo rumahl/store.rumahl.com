@@ -11,6 +11,8 @@ export interface StoreAppRelease {
   publishedAt?: string;
   /** Immutable package envelope for this exact version. */
   packageUrl?: string;
+  /** Upstream release page with the full notes. */
+  releaseNotesUrl?: string;
   /** The catalog carries a verified signature for this version. */
   signed?: boolean;
   /** The release fixes a known vulnerability. */

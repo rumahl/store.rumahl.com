@@ -965,6 +965,10 @@ code { font-family: var(--mono); font-size: .92em; }
 }
 .store-release-entry__security-note { margin-top: 3px; color: var(--store-muted); font-size: 12px; line-height: 1.45; }
 .store-release-entry__security-note code { font-size: 11px; }
+.store-release-entry__notes-link {
+  display: inline-block; margin-top: 4px; color: var(--accent); font-size: 12px; font-weight: 600;
+  text-decoration: underline; text-underline-offset: 2px;
+}
 .store-release-entry__line {
   padding: 1px 6px; border-radius: var(--radius-pill); font-size: 10px; font-weight: 600;
   color: var(--store-muted); background: var(--store-highlight);

@@ -144,12 +144,6 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
               : <p>{(prose.join(" ") || app.summary || "No description was provided by the publisher.")}</p>}
           </section>
 
-          {app.searchTags?.length ? <section className="store-app-section store-app-tags">
-            <span className="store-eyebrow">Tags</span>
-            <h2>Search tags</h2>
-            <div className="store-tag-list">{app.searchTags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-          </section> : null}
-
           <RuntimeServices app={app} />
           {sharedService ? <ServiceConsumers entry={sharedService} /> : null}
           <PermissionCards permissions={app.permissions} runtime={app.runtime} />

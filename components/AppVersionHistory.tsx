@@ -44,6 +44,7 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
       releaseNotes: app.releaseNotes || current?.releaseNotes || "",
       publishedAt: current?.publishedAt,
       packageUrl: current?.packageUrl ?? app.packageUrl,
+      ...(current?.releaseNotesUrl ? {releaseNotesUrl: current.releaseNotesUrl} : {}),
       signed: current?.signed ?? app.signed,
       ...(current?.security ? {security: current.security} : {}),
       ...(current?.line ? {line: current.line} : {}),
@@ -104,6 +105,9 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
     {release.releaseNotes.trim()
       ? <ReleaseNotes source={release.releaseNotes} />
       : <p>No release notes were supplied.</p>}
+    {release.releaseNotesUrl
+      ? <a className="store-release-entry__notes-link" href={release.releaseNotesUrl} target="_blank" rel="noreferrer">Full release notes ↗</a>
+      : null}
     <div className="store-release-entry__actions">
       {release.packageUrl
         ? <a className="store-release-entry__download" href={release.packageUrl} download={`${app.id}-${release.version}.package.json`} rel="noreferrer">Download package</a>
