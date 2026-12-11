@@ -39,9 +39,12 @@ export default async function HomePage() {
       <header className="store-discover-head">
         <h1>Discover<span>.</span></h1>
         <p>Apps and themes for rumahl OS.</p>
-        <StoreCategories categories={categories} />
       </header>
     </AppSpotlight>
+
+    <div className="store-home-categories">
+      <StoreCategories categories={categories} />
+    </div>
 
     <div className="store-home-feed">
       <section aria-labelledby="store-apps-title">

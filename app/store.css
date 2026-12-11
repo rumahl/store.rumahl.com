@@ -1732,3 +1732,32 @@ body:has(.rwds-dialog[open], .store-lightbox[open]) { overflow: hidden; }
 .store-version-advisory > span[data-severity="high"] { color: color-mix(in srgb, #b42318 86%, var(--foreground)); }
 .store-version-advisory > span[data-severity="medium"] { color: color-mix(in srgb, #b07a1f 86%, var(--foreground)); }
 .store-version-advisory > span[data-severity="low"] { color: color-mix(in srgb, #2f7d5b 86%, var(--foreground)); }
+
+/* The category strip follows the spotlight so the hero stays the first thing
+   on the page. */
+.store-home-categories {
+  width: min(100%, var(--store-max)); margin-inline: auto; padding: 0 var(--store-pad);
+}
+.store-home-categories .store-category-strip { margin: 2px -3px 0; }
+
+/* Version history: a wider reading column and release notes that open one
+   version at a time instead of pushing every older release far down. */
+.store-version-dialog { width: min(1180px, calc(100vw - 32px)); }
+.store-version-dialog__list { max-height: min(66vh, 640px); }
+.store-release-entry__notes {
+  margin-top: 7px; border-top: 1px solid var(--store-soft);
+}
+.store-release-entry__notes > summary {
+  display: flex; align-items: center; gap: 7px; padding: 8px 0 3px;
+  color: var(--store-muted); font-size: 12px; font-weight: 650;
+  letter-spacing: .02em; cursor: pointer; list-style: none;
+}
+.store-release-entry__notes > summary::-webkit-details-marker { display: none; }
+.store-release-entry__notes > summary::before {
+  content: "+"; display: grid; place-items: center; width: 16px; height: 16px;
+  border-radius: 50%; background: var(--store-soft); font-size: 12px; line-height: 1;
+}
+.store-release-entry__notes[open] > summary::before { content: "−"; }
+.store-release-entry__notes[open] > summary { color: var(--foreground); }
+.store-release-entry__notes > .release-notes { margin-top: 3px; }
+.store-release-entry__empty-notes { margin: 6px 0 0; color: var(--store-muted); font-size: 12.5px; }

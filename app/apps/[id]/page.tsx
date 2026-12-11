@@ -122,13 +122,7 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
 
       {app.screenshots.length
         ? <AppGallery images={app.screenshots} title={app.title} aspect={app.screenshotAspect} wide />
-        : <section className="store-app-gallery" aria-label="No screenshots">
-          <div className="store-app-gallery__fallback">
-            <AppIcon app={app} size="lg" />
-            <span>{app.title}</span>
-            <small>No screenshots provided.</small>
-          </div>
-        </section>}
+        : null}
 
       <div className="store-app-body">
         <div className="store-app-body__main">

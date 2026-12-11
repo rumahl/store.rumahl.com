@@ -54,6 +54,12 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
     },
     ...history.filter((release) => release.version !== app.version),
   ];
+  // Backports on old lines can be newer than the recommended release. Sort the
+  // dialog by the actual release date so those updates are not buried at the
+  // bottom of a long version list.
+  const newestFirst = [...releases].sort((left, right) =>
+    (right.publishedAt ? Date.parse(right.publishedAt) : 0)
+    - (left.publishedAt ? Date.parse(left.publishedAt) : 0));
   const preview = releases.slice(0, PREVIEW_COUNT);
   const lines = (app.releaseLines ?? []).filter((line) => line.maintained !== false);
   const showLines = lines.length > 1 || lines.some((line) => line.channel !== "stable" || line.status !== "active");
@@ -71,7 +77,7 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
       count,
     }));
   const needle = versionQuery.trim().toLowerCase();
-  const filteredReleases = releases.filter((release) => {
+  const filteredReleases = newestFirst.filter((release) => {
     const line = release.line || versionLine(release.version);
     if (lineFilter !== "all" && line !== lineFilter) return false;
     if (kindFilter === "security" && !release.security) return false;
@@ -106,8 +112,11 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
         </p>
       : null}
     {release.releaseNotes.trim()
-      ? <ReleaseNotes source={release.releaseNotes} />
-      : <p>No release notes were supplied.</p>}
+      ? <details className="store-release-entry__notes" open={release.version === app.version}>
+          <summary>Release notes</summary>
+          <ReleaseNotes source={release.releaseNotes} />
+        </details>
+      : <p className="store-release-entry__empty-notes">No release notes were supplied.</p>}
     {release.advisories?.length ? <div className="store-version-advisories">
       {release.advisories.map((advisory) => <p className="store-version-advisory" key={advisory.id}>
         <span data-severity={advisory.severity ?? "medium"}>{advisory.severity ?? "advisory"}</span>{" "}
@@ -138,12 +147,12 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
   </li>;
 
   return <>
-    {releases[0]?.vulnerable ? <aside className="store-warning" role="alert">
+    {current?.vulnerable ? <aside className="store-warning" role="alert">
       <strong>This version is affected by a security advisory</strong>
       <p>
-        {releases[0].advisories?.map((advisory) => advisory.id).join(", ") || "A security advisory"}
-        {releases[0].advisories?.some((advisory) => advisory.fixed)
-          ? ` — update to v${releases[0].advisories.find((advisory) => advisory.fixed)?.fixed}.`
+        {current.advisories?.map((advisory) => advisory.id).join(", ") || "A security advisory"}
+        {current.advisories?.some((advisory) => advisory.fixed)
+          ? ` — update to v${current.advisories.find((advisory) => advisory.fixed)?.fixed}.`
           : " — update to a newer release."}
       </p>
     </aside> : null}
@@ -198,7 +207,7 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
             <button type="button" className="rwds-dialog__close" onClick={() => setOpen(false)} aria-label="Close">×</button>
           </header>
           {open ? <div className="rwds-dialog__body">
-            <p className="store-version-dialog__lead">Every signed package stays available. Installing another version keeps the app&apos;s private data; the OS asks for the usual install consent.</p>
+            <p className="store-version-dialog__lead">Every signed package stays available, newest release first — including backports on older lines. Installing another version keeps the app&apos;s private data; the OS asks for the usual install consent.</p>
             <div className="store-version-filters">
               <label className="store-version-filter store-version-filter--search">
                 <span>Search versions</span>

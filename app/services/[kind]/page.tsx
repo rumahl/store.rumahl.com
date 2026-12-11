@@ -71,14 +71,6 @@ export default async function ServiceDetailPage({params}: {params: Promise<{kind
       <div><dt>Project</dt><dd><a href={entry.projectUrl} target="_blank" rel="noreferrer noopener">Open project ↗</a></dd></div>
     </dl>
 
-    <section className="store-app-gallery" aria-label="No screenshots">
-      <div className="store-app-gallery__fallback">
-        <span className="store-app-icon store-app-icon--lg store-service-icon"><img src={entry.logo} alt="" /></span>
-        <span>{entry.name}</span>
-        <small>Bundled with the apps that use {entry.name}.</small>
-      </div>
-    </section>
-
     <div className="store-app-body">
       <div className="store-app-body__main">
         <section className="store-app-section">
