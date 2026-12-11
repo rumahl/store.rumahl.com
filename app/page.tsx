@@ -36,15 +36,8 @@ export default async function HomePage() {
 
   return <>
     <AppSpotlight apps={spotlightApps} layout={daily.layout} cover={coverApp && heroImage ? {appId: coverApp.id, image: heroImage} : undefined}>
-      <header className="store-discover-head">
-        <h1>Discover<span>.</span></h1>
-        <p>Apps and themes for rumahl OS.</p>
-      </header>
-    </AppSpotlight>
-
-    <div className="store-home-categories">
       <StoreCategories categories={categories} />
-    </div>
+    </AppSpotlight>
 
     <div className="store-home-feed">
       <section aria-labelledby="store-apps-title">
