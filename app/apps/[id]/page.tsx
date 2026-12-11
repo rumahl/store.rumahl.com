@@ -65,7 +65,6 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
           <div className="store-app-head__copy">
             <div className="store-app-head__eyebrow">
               <span>{app.categories[0] ?? "App"}</span>
-              {app.system ? <><span>·</span><span className="store-system-badge">{app.system === "service" ? "System service" : "System app"}</span></> : null}
               {app.showcase ? <><span>·</span><span className="store-app-head__example">Upcoming release</span></> : null}
               {!app.showcase ? <><span>·</span><SignedBadge signed={app.signed} /></> : null}
               {app.fullAccess ? <><span>·</span><span className="store-app-head__warning">Full system access</span></> : null}

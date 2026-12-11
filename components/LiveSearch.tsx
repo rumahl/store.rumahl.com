@@ -59,7 +59,7 @@ function parseResults(value: unknown): SearchResult[] {
 }
 
 function resultLabel(result: SearchResult): string {
-  if (result.system === "service") return "System service";
+  if (result.system === "service") return "Service";
   if (result.system === "app") return "System app";
   if (result.showcase) return "Upcoming";
   return result.categories[0] ?? result.publisher;
