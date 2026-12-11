@@ -1,6 +1,7 @@
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize, {defaultSchema} from "rehype-sanitize";
+import remarkGemoji from "remark-gemoji";
 import remarkGfm from "remark-gfm";
 
 /**
@@ -25,7 +26,7 @@ export function ReleaseNotes({source, className}: {source: string; className?: s
   if (!source.trim()) return null;
   return <div className={`release-notes${className ? ` ${className}` : ""}`}>
     <ReactMarkdown
-      remarkPlugins={[remarkGfm]}
+      remarkPlugins={[remarkGfm, remarkGemoji]}
       rehypePlugins={[rehypeRaw, [rehypeSanitize, schema]]}
       components={{
         a: ({node: _node, ...props}) => <a {...props} target="_blank" rel="noreferrer noopener" />,
