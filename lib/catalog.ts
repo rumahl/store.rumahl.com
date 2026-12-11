@@ -1,6 +1,6 @@
 import {promises as fs} from "node:fs";
 import path from "node:path";
-import type {Catalog, Editorial, EditorialCollection, EditorialFeature, EditorialHero, StoreApp, StoreAppRelease, StoreAppService, StoreAppServiceProvider, StoreTheme} from "./types";
+import type {Catalog, Editorial, EditorialCollection, EditorialFeature, EditorialHero, StoreApp, StoreAppLine, StoreAppRelease, StoreAppService, StoreAppServiceProvider, StoreTheme} from "./types";
 
 const DEFAULT_CATALOG_URL = "https://raw.githubusercontent.com/rumahl/apps/main/store.json";
 const MAX_CATALOG_BYTES = 2 * 1024 * 1024;
@@ -146,6 +146,8 @@ function normalizeVersionHistory(value: unknown, base: string): StoreAppRelease[
       // current package remains available as a fallback.
     }
     const security = normalizeSecurity(entry.security);
+    const line = text(entry.line, 64);
+    const channel = text(entry.channel, 32);
     releases.push({
       version,
       releaseNotes: text(entry.releaseNotes, 6000),
@@ -153,9 +155,58 @@ function normalizeVersionHistory(value: unknown, base: string): StoreAppRelease[
       ...(releasePackageUrl ? {packageUrl: releasePackageUrl} : {}),
       ...(entry.signed === true || entry.signed === false ? {signed: entry.signed} : {}),
       ...(security ? {security} : {}),
+      ...(line ? {line} : {}),
+      ...(channel ? {channel} : {}),
     });
   }
   return releases;
+}
+
+const LINE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+const CHANNEL_ID = /^[a-z][a-z0-9-]{0,31}$/;
+const LINE_STATUSES: ReadonlySet<string> = new Set(["active", "lts", "deprecated", "eol"]);
+
+function normalizeReleaseLines(value: unknown, base: string): StoreAppLine[] {
+  if (!Array.isArray(value)) return [];
+  const lines: StoreAppLine[] = [];
+  const seen = new Set<string>();
+  for (const item of value.slice(0, 16)) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const entry = item as Record<string, unknown>;
+    const id = text(entry.id, 64);
+    const version = text(entry.version, 128);
+    const channel = text(entry.channel, 32) || "stable";
+    if (!LINE_ID.test(id) || !CHANNEL_ID.test(channel) || !version) continue;
+    const key = `${id}:${channel}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const status = text(entry.status, 16).toLowerCase();
+    let linePackageUrl: string | undefined;
+    try {
+      linePackageUrl = packageUrl(entry.packageUrl, base);
+    } catch {
+      // Older catalog entries may omit the per-line package URL.
+    }
+    const date = text(entry.publishedAt, 32);
+    const timestamp = /^\d{4}-\d{2}-\d{2}$/.test(date) ? Date.parse(date) : NaN;
+    const publishedAt = Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === date ? date : undefined;
+    const until = text(entry.until, 10);
+    const security = normalizeSecurity(entry.security);
+    lines.push({
+      id,
+      label: text(entry.label, 64) || id,
+      channel,
+      version,
+      status: LINE_STATUSES.has(status) ? status as StoreAppLine["status"] : "active",
+      ...(entry.maintained === true || entry.maintained === false ? {maintained: entry.maintained} : {}),
+      ...(entry.recommended === true ? {recommended: true} : {}),
+      ...(/^\d{4}-\d{2}-\d{2}$/.test(until) ? {until} : {}),
+      ...(publishedAt ? {publishedAt} : {}),
+      ...(linePackageUrl ? {packageUrl: linePackageUrl} : {}),
+      ...(security ? {security} : {}),
+    });
+  }
+  return lines;
 }
 
 const SERVICE_ID = /^[a-z][a-z0-9-]{0,62}$/;
@@ -215,6 +266,7 @@ function normalizeApp(value: unknown, base: string): StoreApp {
   const id = requiredText(app.id, 255);
   if (!APP_ID.test(id)) throw new CatalogUnavailableError("Catalog contains an invalid app id.");
   const versionHistory = normalizeVersionHistory(app.versionHistory, base);
+  const releaseLines = normalizeReleaseLines(app.releaseLines, base);
   const services = normalizeServices(app.services);
   const service = normalizeServiceProvider(app.service);
   return {
@@ -225,6 +277,7 @@ function normalizeApp(value: unknown, base: string): StoreApp {
     description: text(app.description, 12000),
     releaseNotes: text(app.releaseNotes, 6000),
     ...(versionHistory.length ? {versionHistory} : {}),
+    ...(releaseLines.length ? {releaseLines} : {}),
     publisher: text(app.publisher, 256),
     developer: text(app.developer, 256),
     developerGithub: text(app.developerGithub, 64),

@@ -918,6 +918,25 @@ code { font-family: var(--mono); font-size: .92em; }
 }
 .store-release-entry__security-note { margin-top: 3px; color: var(--store-muted); font-size: 12px; line-height: 1.45; }
 .store-release-entry__security-note code { font-size: 11px; }
+.store-release-entry__line {
+  padding: 1px 6px; border-radius: var(--radius-pill); font-size: 10px; font-weight: 600;
+  color: var(--store-muted); background: var(--store-highlight);
+}
+.store-release-line-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.store-release-line { padding: 13px 15px; border: 1px solid var(--store-soft); border-radius: 14px; background: var(--surface); }
+.store-release-line__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.store-release-line__head strong { font-size: 14px; }
+.store-release-line__channel {
+  color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+}
+.store-release-line__status {
+  padding: 1px 6px; border-radius: var(--radius-pill); font-size: 10px; font-weight: 650;
+  color: var(--store-muted); background: var(--store-highlight);
+}
+.store-release-line__status[data-status="lts"] {
+  color: var(--tone); background: color-mix(in srgb, var(--tone) 11%, var(--surface));
+}
+.store-release-line > p { margin-top: 4px; color: var(--store-muted); font-size: 12.5px; line-height: 1.5; }
 .store-version-history__more { margin-top: 12px; width: auto; }
 .store-version-dialog { width: min(620px, calc(100vw - 32px)); }
 .store-version-dialog__lead { color: var(--store-muted); font-size: 13.5px; line-height: 1.6; }

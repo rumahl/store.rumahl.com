@@ -15,6 +15,25 @@ export interface StoreAppRelease {
   signed?: boolean;
   /** The release fixes a known vulnerability. */
   security?: StoreAppSecurity;
+  /** Maintenance line, such as "2" or "2026.12". */
+  line?: string;
+  /** Release channel, such as stable or beta. */
+  channel?: string;
+}
+
+export interface StoreAppLine {
+  id: string;
+  label: string;
+  channel: string;
+  version: string;
+  status: "active" | "lts" | "deprecated" | "eol";
+  /** A maintained line is offered as a choice; other lines only appear in history. */
+  maintained?: boolean;
+  recommended?: boolean;
+  until?: string;
+  publishedAt?: string;
+  packageUrl?: string;
+  security?: StoreAppSecurity;
 }
 
 export interface StoreAppServiceSharingEnv {
@@ -51,6 +70,8 @@ export interface StoreApp {
   description: string;
   releaseNotes: string;
   versionHistory?: StoreAppRelease[];
+  /** Maintained release lines and channels, newest first. */
+  releaseLines?: StoreAppLine[];
   publisher: string;
   /** Upstream project or author, shown as the developer. */
   developer: string;
