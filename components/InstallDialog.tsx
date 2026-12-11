@@ -16,6 +16,8 @@ export function InstallDialog({
   themeId,
   appTitle,
   version,
+  system,
+  signed = true,
   label,
   variant = "primary",
   size = "md",
@@ -24,6 +26,8 @@ export function InstallDialog({
   themeId?: string;
   appTitle?: string;
   version?: string;
+  system?: "app" | "service" | undefined;
+  signed?: boolean;
   label?: string;
   variant?: "primary" | "secondary" | "ghost" | "inverse";
   size?: "md" | "sm";
@@ -33,7 +37,7 @@ export function InstallDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<number | null>(null);
-  const [mode, setMode] = useState<"address" | "redirect">("address");
+  const [mode, setMode] = useState<"warning" | "address" | "redirect">("address");
   const [value, setValue] = useState(DEFAULT_OS_ORIGIN);
   const [error, setError] = useState("");
   const [target, setTarget] = useState("");
@@ -71,7 +75,7 @@ export function InstallDialog({
     requestAnimationFrame(() => { inputRef.current?.focus(); inputRef.current?.select(); });
   };
 
-  const open = () => {
+  const startInstall = () => {
     const stored = readOsOrigin();
     setError("");
     setNavigating(false);
@@ -85,6 +89,21 @@ export function InstallDialog({
     setMode("address");
     show();
     focusInput();
+  };
+
+  const open = () => {
+    if (system && !signed) {
+      setMode("warning");
+      setError("");
+      setTarget("");
+      show();
+      return;
+    }
+    startInstall();
+  };
+
+  const continueAnyway = () => {
+    startInstall();
   };
 
   const close = () => {
@@ -120,7 +139,7 @@ export function InstallDialog({
       ref={dialogRef}
       className="rwds-dialog store-install-dialog"
       aria-labelledby={titleId}
-      onClose={() => { clearTimer(); setNavigating(false); setError(""); setTarget(""); }}
+      onClose={() => { clearTimer(); setNavigating(false); setError(""); setTarget(""); setMode("address"); }}
       onClick={(event) => { if (event.target === dialogRef.current) close(); }}
     >
       <div className="rwds-dialog__panel">
@@ -128,12 +147,25 @@ export function InstallDialog({
           <span className="store-install-dialog__symbol" aria-hidden="true"><DeviceIcon /></span>
           <div>
             <span className="store-eyebrow">rumahl OS</span>
-            <h2 id={titleId}>{mode === "redirect" ? "Opening rumahl OS" : "Get it on rumahl OS"}</h2>
+            <h2 id={titleId}>{mode === "warning" ? "Unverified system app" : mode === "redirect" ? "Opening rumahl OS" : "Get it on rumahl OS"}</h2>
           </div>
           <button type="button" className="rwds-dialog__close" onClick={close} aria-label="Close">×</button>
         </header>
 
-        {mode === "redirect"
+        {mode === "warning"
+          ? <>
+            <p className="store-install-dialog__lead" role="alert">
+              {appTitle ? <><strong>{appTitle}</strong> could not be verified as an official rumahl system app.</> : "This system app could not be verified as official rumahl software."}
+            </p>
+            <p className="store-install-dialog__lead">
+              System apps have full access to this device and are a security risk if they do not come from rumahl. Only continue if you trust the source that provided the package.
+            </p>
+            <div className="store-install-dialog__actions">
+              <button type="button" className="rwds-button" data-variant="secondary" onClick={close}>Cancel</button>
+              <button type="button" className="rwds-button" data-variant="primary" onClick={continueAnyway}>Continue anyway</button>
+            </div>
+          </>
+          : mode === "redirect"
           ? <>
             <p className="store-install-dialog__lead" role="status" aria-live="polite">
               {navigating ? "Opening now…" : `Redirecting to ${osHost(target)} automatically.`}

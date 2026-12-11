@@ -88,6 +88,8 @@ export interface StoreApp {
   packageUrl: string;
   sourceUrl: string | null;
   categories: string[];
+  /** Free-form search tags from the source listing. */
+  searchTags?: string[];
   iconUrl: string | null;
   screenshots: string[];
   /** Layout hint for screenshot galleries. */
@@ -102,6 +104,8 @@ export interface StoreApp {
   license?: string;
   integrations?: string[];
   fullAccess: boolean;
+  /** Signed system app or service; services are background-only in the OS. */
+  system?: "app" | "service";
   runtime: string;
   lifecycle: string;
   /** Container services the app installs, including its main container. */

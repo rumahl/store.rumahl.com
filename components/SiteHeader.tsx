@@ -2,8 +2,9 @@
 
 import {Suspense, useEffect, useRef, useState} from "react";
 import Link from "next/link";
-import {usePathname, useSearchParams} from "next/navigation";
+import {usePathname} from "next/navigation";
 import {BrandLogo} from "@/components/BrandLogo";
+import {LiveSearch} from "@/components/LiveSearch";
 import {OsAddressControl} from "@/components/OsAddressControl";
 import {SiteNav, navItems} from "@/components/SiteNav";
 import {ThemeSwitch} from "@/components/ThemeSwitch";
@@ -16,21 +17,6 @@ function MenuIcon() {
 }
 function CloseIcon() {
   return <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg>;
-}
-
-function NavbarSearch({inCatalog}: {inCatalog: boolean}) {
-  const params = useSearchParams();
-  const query = inCatalog ? params.get("q")?.slice(0, 120) ?? "" : "";
-  return <form action="/apps" method="get" role="search">
-    <SearchIcon />
-    <label className="visually-hidden" htmlFor="store-search-input">Search apps</label>
-    <input key={query} id="store-search-input" name="q" type="search" maxLength={120} defaultValue={query} placeholder="Search apps" autoComplete="off" autoFocus />
-    {inCatalog && ["category", "sort", "availability"].map((name) => {
-      const value = params.get(name);
-      return value ? <input key={name} type="hidden" name={name} value={value} /> : null;
-    })}
-    <button type="submit" className="rwds-button" data-variant="primary" data-size="sm">Search</button>
-  </form>;
 }
 
 export function SiteHeader() {
@@ -102,7 +88,7 @@ export function SiteHeader() {
       </div>
 
       {searchOpen ? <div id="store-search-panel" className="store-panel store-search-panel">
-        <Suspense><NavbarSearch inCatalog={pathname === "/apps"} /></Suspense>
+        <Suspense><LiveSearch /></Suspense>
       </div> : null}
 
     </div>

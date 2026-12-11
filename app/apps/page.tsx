@@ -8,6 +8,7 @@ import {categoryHref} from "@/lib/taxonomy";
 import type {StoreApp} from "@/lib/types";
 import {allCatalogApps, getCatalog} from "@/lib/catalog";
 import {resolveEditorial} from "@/lib/editorial";
+import {searchApps} from "@/lib/search";
 
 export const dynamic = "force-dynamic";
 
@@ -32,19 +33,19 @@ export default async function AppsPage({searchParams}: {searchParams: Promise<Se
   const catalog = await getCatalog();
   const {categories, featuredApps} = resolveEditorial(catalog);
   const query = readParam(params.q, 120);
-  const needle = query.toLowerCase();
   const category = readParam(params.category, 48);
   const sort = params.sort === "featured" ? "featured" : "az";
   const requestedAvailability = params.availability === "installable" || params.availability === "upcoming" || params.availability === "examples" ? params.availability : "";
   const availability = requestedAvailability === "examples" ? "upcoming" : requestedAvailability;
   const featured = new Set(featuredApps.map((app) => app.id));
   const allApps = allCatalogApps(catalog);
+  const matchedIds = query ? new Set(searchApps(allApps, query, allApps.length).map((app) => app.id)) : null;
   const apps = allApps.filter((app) => {
+    if (matchedIds && !matchedIds.has(app.id)) return false;
     if (category && !app.categories.includes(category)) return false;
     if (availability === "installable" && app.showcase) return false;
     if (availability === "upcoming" && !app.showcase) return false;
-    if (!needle) return true;
-    return `${app.title} ${app.summary} ${app.description} ${app.categories.join(" ")}`.toLowerCase().includes(needle);
+    return true;
   }).sort((left, right) => {
     const priority = sort === "featured" ? Number(featured.has(right.id)) - Number(featured.has(left.id)) : 0;
     return priority || left.title.localeCompare(right.title, "en");

@@ -296,6 +296,7 @@ function normalizeApp(value: unknown, base: string): StoreApp {
     packageUrl: packageUrl(app.packageUrl, base),
     sourceUrl: externalUrl(app.sourceUrl, base),
     categories: stringList(app.categories, 6, 48),
+    searchTags: optionalStringList(app.searchTags, 48),
     iconUrl: mediaUrl(app.iconUrl, base),
     screenshots: Array.isArray(app.screenshots)
       ? app.screenshots.slice(0, 6).map((entry) => mediaUrl(entry, base)).filter((entry): entry is string => entry !== null)
@@ -311,6 +312,7 @@ function normalizeApp(value: unknown, base: string): StoreApp {
     license: text(app.license, 256) || undefined,
     integrations: optionalStringList(app.integrations, 256),
     fullAccess: app.fullAccess === true,
+    ...(app.system === "app" || app.system === "service" ? {system: app.system} : {}),
     runtime: text(app.runtime, 32, "web"),
     lifecycle: text(app.lifecycle, 32, "on-demand"),
     ...(services.length ? {services} : {}),

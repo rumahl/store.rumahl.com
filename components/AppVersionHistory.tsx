@@ -1,12 +1,22 @@
 "use client";
 
-import {useEffect, useId, useRef, useState} from "react";
+import {useEffect, useId, useMemo, useRef, useState} from "react";
 import type {StoreApp, StoreAppRelease} from "@/lib/types";
 import {InstallDialog} from "@/components/InstallDialog";
 import {ReleaseNotes} from "@/components/ReleaseNotes";
 
 const releaseDate = new Intl.DateTimeFormat("en", {dateStyle: "medium", timeZone: "UTC"});
 const PREVIEW_COUNT = 1;
+
+/** Calendar versions share a year.month line; everything else uses its major. */
+function versionLine(version: string): string {
+  const parts = version.replace(/^v/i, "").split(/[.+-]/);
+  const major = Number.parseInt(parts[0] ?? "0", 10) || 0;
+  if (parts.length >= 2 && major >= 2000) {
+    return `${major}.${Number.parseInt(parts[1] ?? "0", 10) || 0}`;
+  }
+  return String(major);
+}
 
 export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl: string}) {
   const [open, setOpen] = useState(false);
@@ -19,6 +29,10 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
     if (open && !dialog.open) dialog.showModal();
     else if (!open && dialog.open) dialog.close();
   }, [open]);
+
+  const [versionQuery, setVersionQuery] = useState("");
+  const [lineFilter, setLineFilter] = useState("all");
+  const [kindFilter, setKindFilter] = useState<"all" | "security" | "current">("all");
 
   // An upcoming release has no package and no known version yet.
   if (app.showcase) return null;
@@ -40,11 +54,34 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
   const preview = releases.slice(0, PREVIEW_COUNT);
   const lines = (app.releaseLines ?? []).filter((line) => line.maintained !== false);
   const showLines = lines.length > 1 || lines.some((line) => line.channel !== "stable" || line.status !== "active");
+  const lineLabels = new Map((app.releaseLines ?? []).map((line) => [line.id, line.label]));
+  const lineCounts = new Map<string, number>();
+  for (const release of releases) {
+    const line = release.line || versionLine(release.version);
+    lineCounts.set(line, (lineCounts.get(line) ?? 0) + 1);
+  }
+  const lineOptions = [...lineCounts.entries()]
+    .sort(([left], [right]) => right.localeCompare(left, "en", {numeric: true}))
+    .map(([id, count]) => ({
+      id,
+      label: lineLabels.get(id) ?? (id.includes(".") ? id : `${id}.x`),
+      count,
+    }));
+  const needle = versionQuery.trim().toLowerCase();
+  const filteredReleases = releases.filter((release) => {
+    const line = release.line || versionLine(release.version);
+    if (lineFilter !== "all" && line !== lineFilter) return false;
+    if (kindFilter === "security" && !release.security) return false;
+    if (kindFilter === "current" && release.version !== app.version) return false;
+    if (!needle) return true;
+    const haystack = `${release.version} ${line} ${release.channel ?? ""} ${release.security?.advisory ?? ""} ${release.security?.summary ?? ""} ${release.releaseNotes}`.toLowerCase();
+    return haystack.includes(needle);
+  });
 
-  const row = (release: StoreAppRelease, index: number) => <li key={release.version}>
+  const row = (release: StoreAppRelease) => <li key={release.version}>
     <div className="store-release-entry__heading">
       <strong>{/^v\d/i.test(release.version) ? release.version : `v${release.version}`}</strong>
-      {index === 0 ? <span className="store-release-entry__current">Current</span> : <span className="store-release-entry__archived">Archived</span>}
+      {release.version === app.version ? <span className="store-release-entry__current">Current</span> : <span className="store-release-entry__archived">Archived</span>}
       {release.line && (showLines || (release.channel && release.channel !== "stable"))
         ? <span className="store-release-entry__line">{release.channel && release.channel !== "stable" ? `${release.channel} · ` : ""}{release.line}</span>
         : null}
@@ -75,6 +112,8 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
         appId={app.id}
         appTitle={app.title}
         version={release.version}
+        system={app.system}
+        signed={release.signed ?? app.signed}
         label={`Install v${release.version}`}
         variant="secondary"
         size="sm"
@@ -135,7 +174,35 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
           </header>
           <div className="rwds-dialog__body">
             <p className="store-version-dialog__lead">Every signed package stays available. Installing another version keeps the app&apos;s private data; the OS asks for the usual install consent.</p>
-            <ol className="store-version-dialog__list">{releases.map(row)}</ol>
+            <div className="store-version-filters">
+              <label className="store-version-filter store-version-filter--search">
+                <span>Search versions</span>
+                <input
+                  type="search"
+                  value={versionQuery}
+                  onChange={(event) => setVersionQuery(event.target.value)}
+                  placeholder="Version, line or advisory"
+                />
+              </label>
+              <label className="store-version-filter">
+                <span>Line</span>
+                <select value={lineFilter} onChange={(event) => setLineFilter(event.target.value)}>
+                  <option value="all">All lines ({releases.length})</option>
+                  {lineOptions.map((line) => <option key={line.id} value={line.id}>{line.label} ({line.count})</option>)}
+                </select>
+              </label>
+              <label className="store-version-filter">
+                <span>Show</span>
+                <select value={kindFilter} onChange={(event) => setKindFilter(event.target.value as typeof kindFilter)}>
+                  <option value="all">All versions</option>
+                  <option value="security">Security patches</option>
+                  <option value="current">Current only</option>
+                </select>
+              </label>
+            </div>
+            {filteredReleases.length
+              ? <ol className="store-version-dialog__list">{filteredReleases.map(row)}</ol>
+              : <p className="store-version-dialog__empty">No versions match these filters.</p>}
           </div>
         </div>
       </dialog>

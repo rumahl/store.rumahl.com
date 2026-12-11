@@ -65,6 +65,7 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
           <div className="store-app-head__copy">
             <div className="store-app-head__eyebrow">
               <span>{app.categories[0] ?? "App"}</span>
+              {app.system ? <><span>·</span><span className="store-system-badge">{app.system === "service" ? "System service" : "System app"}</span></> : null}
               {app.showcase ? <><span>·</span><span className="store-app-head__example">Upcoming release</span></> : null}
               {!app.showcase ? <><span>·</span><SignedBadge signed={app.signed} /></> : null}
               {app.fullAccess ? <><span>·</span><span className="store-app-head__warning">Full system access</span></> : null}
@@ -75,11 +76,16 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
           <div className="store-app-head__actions">
             {app.showcase
               ? <UpcomingReleaseButton />
-              : <InstallDialog appId={app.id} appTitle={app.title} />}
+              : <InstallDialog appId={app.id} appTitle={app.title} system={app.system} signed={app.signed} />}
             <ReportDialog app={app} />
           </div>
         </div>
       </header>
+
+      {app.system && !app.signed ? <aside className="store-warning" role="alert">
+        <strong>Unverified system app</strong>
+        <p>This package could not be proven to come from rumahl. System apps have full access to this device and are a security risk if they do not come from rumahl.</p>
+      </aside> : null}
 
       {app.fullAccess ? <aside className="store-warning" role="note">
         <strong>Broad access requested</strong>
@@ -137,6 +143,12 @@ export default async function AppDetailPage({params}: {params: Promise<{id: stri
               </>
               : <p>{(prose.join(" ") || app.summary || "No description was provided by the publisher.")}</p>}
           </section>
+
+          {app.searchTags?.length ? <section className="store-app-section store-app-tags">
+            <span className="store-eyebrow">Tags</span>
+            <h2>Search tags</h2>
+            <div className="store-tag-list">{app.searchTags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+          </section> : null}
 
           <RuntimeServices app={app} />
           {sharedService ? <ServiceConsumers entry={sharedService} /> : null}

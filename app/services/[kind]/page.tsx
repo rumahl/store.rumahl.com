@@ -61,7 +61,7 @@ export default async function ServiceDetailPage({params}: {params: Promise<{kind
         </div>
         <div className="store-app-head__actions">
           {provider
-            ? <InstallDialog appId={provider.id} appTitle={provider.title} version={provider.version} label="Install service" />
+            ? <InstallDialog appId={provider.id} appTitle={provider.title} version={provider.version} system={provider.system} signed={provider.signed} label="Install service" />
             : <Link href="/apps" className="rwds-button" data-variant="secondary">Browse apps</Link>}
         </div>
       </div>

@@ -31,6 +31,13 @@
       "screenshots": [
         "/demo/apps/com.adguard.home.server/assets/screenshot-1.webp",
         "/demo/apps/com.adguard.home.server/assets/screenshot-2.webp"
+      ],
+      "searchTags": [
+        "DNS",
+        "Ad Blocking",
+        "Network",
+        "Privacy",
+        "Filtering"
       ]
     },
     {
@@ -61,6 +68,12 @@
       "screenshots": [
         "/demo/apps/com.nousresearch.hermes.server/assets/screenshot-1.png",
         "/demo/apps/com.nousresearch.hermes.server/assets/screenshot-2.png"
+      ],
+      "searchTags": [
+        "AI Agent",
+        "Assistant",
+        "Automation",
+        "Local AI"
       ]
     },
     {
@@ -92,6 +105,16 @@
       "screenshots": [
         "/demo/apps/io.home-assistant.app/assets/screenshot-1.webp",
         "/demo/apps/io.home-assistant.app/assets/screenshot-2.webp"
+      ],
+      "searchTags": [
+        "Smart Home",
+        "Home",
+        "Light Control",
+        "Local Smart Home",
+        "Automation",
+        "Matter",
+        "Zigbee",
+        "Sensor Dashboard"
       ]
     },
     {
@@ -122,6 +145,13 @@
       "screenshots": [
         "/demo/apps/app.immich.server/assets/screenshot-1.webp",
         "/demo/apps/app.immich.server/assets/screenshot-2.webp"
+      ],
+      "searchTags": [
+        "Photos",
+        "Backup",
+        "Gallery",
+        "Self-hosted",
+        "Camera"
       ]
     },
     {
@@ -153,6 +183,13 @@
         "/demo/apps/org.jellyfin.server/assets/screenshot-2.webp",
         "/demo/apps/org.jellyfin.server/assets/screenshot-3.webp",
         "/demo/apps/org.jellyfin.server/assets/screenshot-4.webp"
+      ],
+      "searchTags": [
+        "Media",
+        "Movies",
+        "TV",
+        "Streaming",
+        "Music"
       ]
     },
     {
@@ -184,6 +221,13 @@
         "/demo/apps/com.nextcloud.server/assets/screenshot-1.webp",
         "/demo/apps/com.nextcloud.server/assets/screenshot-2.webp",
         "/demo/apps/com.nextcloud.server/assets/screenshot-3.webp"
+      ],
+      "searchTags": [
+        "Files",
+        "Sync",
+        "Calendar",
+        "Contacts",
+        "Collaboration"
       ]
     },
     {
@@ -214,6 +258,12 @@
       "screenshots": [
         "/demo/apps/com.nginxproxymanager.server/assets/screenshot-1.png",
         "/demo/apps/com.nginxproxymanager.server/assets/screenshot-2.png"
+      ],
+      "searchTags": [
+        "Reverse Proxy",
+        "TLS",
+        "Network",
+        "Certificates"
       ]
     },
     {
@@ -243,6 +293,12 @@
       "screenshots": [
         "/demo/apps/com.ollama.server/assets/screenshot-1.webp",
         "/demo/apps/com.ollama.server/assets/screenshot-2.webp"
+      ],
+      "searchTags": [
+        "Local AI",
+        "LLM",
+        "Ollama",
+        "Models"
       ]
     },
     {
@@ -273,6 +329,13 @@
       "screenshots": [
         "/demo/apps/com.openwebui.app/assets/screenshot-1.webp",
         "/demo/apps/com.openwebui.app/assets/screenshot-2.webp"
+      ],
+      "searchTags": [
+        "Local AI",
+        "Chat",
+        "LLM",
+        "Ollama",
+        "AI Assistant"
       ]
     },
     {
@@ -304,6 +367,12 @@
         "/demo/apps/com.paperless-ngx.server/assets/screenshot-1.webp",
         "/demo/apps/com.paperless-ngx.server/assets/screenshot-2.webp",
         "/demo/apps/com.paperless-ngx.server/assets/screenshot-3.webp"
+      ],
+      "searchTags": [
+        "Documents",
+        "OCR",
+        "Archive",
+        "Paperless"
       ]
     },
     {
@@ -364,6 +433,44 @@
       "screenshots": [
         "/demo/apps/com.tailscale.server/assets/screenshot-1.webp",
         "/demo/apps/com.tailscale.server/assets/screenshot-2.webp"
+      ],
+      "searchTags": [
+        "VPN",
+        "Mesh",
+        "Remote Access",
+        "Network"
+      ]
+    },
+    {
+      "id": "com.rumahl.streaming",
+      "title": "rumahl Linux Runtime",
+      "version": "1.0.0",
+      "summary": "The system runtime that runs container apps with native windows, audio and input.",
+      "description": "The rumahl Linux Runtime is the system layer behind container apps. It starts isolated app sessions and connects them to the shell. The rumahl Display Engine, our Selkies fork, streams display, audio and input; clipboard, file transfer, microphone, camera and printing start disabled.",
+      "releaseNotes": "In development. The runtime is not published as a signed system app yet.",
+      "publisher": "rumahl",
+      "submittedBy": "rumahl",
+      "packageUrl": "/demo/packages/com.rumahl.streaming/1.0.0.package.json",
+      "categories": [
+        "System"
+      ],
+      "rating": 4.9,
+      "downloads": 1200,
+      "featured": true,
+      "permissions": [],
+      "fullAccess": false,
+      "system": "service",
+      "runtime": "native",
+      "lifecycle": "always-on",
+      "iconUrl": "/demo/apps/com.rumahl.streaming/icon.svg",
+      "screenshots": [],
+      "searchTags": [
+        "Runtime",
+        "Linux",
+        "Container Runtime",
+        "Display Engine",
+        "Streaming",
+        "System"
       ]
     }
   ],
@@ -512,8 +619,8 @@
       "summary": "Save, tag and find your bookmarks on your own server.",
       "description": "Keep bookmarks in one searchable library across browsers. Add notes or tags, mark links to read later and import an existing HTML bookmark export. A browser extension or bookmarklet lets you save a page without switching to the web app first.",
       "releaseNotes": "",
-      "publisher": "Sascha Ißbrücker",
-      "developer": "Sascha Ißbrücker",
+      "publisher": "Sascha I\u00dfbr\u00fccker",
+      "developer": "Sascha I\u00dfbr\u00fccker",
       "developerGithub": "",
       "developerOrg": "",
       "developerVerified": null,
@@ -634,7 +741,8 @@
       "org.jellyfin.server",
       "app.immich.server",
       "com.nextcloud.server",
-      "com.ollama.server"
+      "com.ollama.server",
+      "com.rumahl.streaming"
     ],
     "popular": [
       "io.home-assistant.app",
@@ -646,7 +754,8 @@
       "com.openwebui.app",
       "com.nousresearch.hermes.server",
       "net.pi-hole.server",
-      "com.nginxproxymanager.server"
+      "com.nginxproxymanager.server",
+      "com.rumahl.streaming"
     ],
     "feature": {
       "eyebrow": "Your private cloud",
