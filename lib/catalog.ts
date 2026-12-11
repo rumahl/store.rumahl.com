@@ -3,7 +3,7 @@ import path from "node:path";
 import type {Catalog, Editorial, EditorialCollection, EditorialFeature, EditorialHero, StoreApp, StoreAppAdvisory, StoreAppLine, StoreAppRelease, StoreAppService, StoreAppServiceProvider, StoreTheme} from "./types";
 
 const DEFAULT_CATALOG_URL = "https://raw.githubusercontent.com/rumahl/apps/main/store.json";
-const MAX_CATALOG_BYTES = 2 * 1024 * 1024;
+const MAX_CATALOG_BYTES = 4 * 1024 * 1024;
 const MAX_APPS = 512;
 const MAX_THEMES = 256;
 const APP_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$/;
