@@ -56,6 +56,10 @@ export interface StoreAppService {
   shareable?: boolean;
   /** Environment variables a shared provider must fill in. */
   sharingEnv?: StoreAppServiceSharingEnv;
+  /** Minimum provider version this service accepts. */
+  minVersion?: string;
+  /** Exact provider version this service requires. */
+  fixedVersion?: string;
   dependsOn?: string[];
 }
 

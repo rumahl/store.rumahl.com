@@ -244,6 +244,9 @@ function normalizeServices(value: unknown): StoreAppService[] {
     const kind = text(record.kind, 64);
     const shareable = record.shareable === true ? true : record.shareable === false ? false : undefined;
     const sharingEnv = normalizeSharingEnv(record.sharingEnv);
+    const minVersion = text(record.minVersion, 64);
+    const fixedVersion = text(record.fixedVersion, 64);
+    const VERSION = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/;
     const dependsOn = stringList(record.dependsOn, 8, 64).filter((dependency) => dependency !== id && !seen.has(dependency));
     services.push({
       id,
@@ -251,6 +254,8 @@ function normalizeServices(value: unknown): StoreAppService[] {
       ...(kind && SERVICE_ID.test(kind) ? {kind} : {}),
       ...(shareable !== undefined ? {shareable} : {}),
       ...(sharingEnv ? {sharingEnv} : {}),
+      ...(minVersion && !fixedVersion && VERSION.test(minVersion) ? {minVersion} : {}),
+      ...(fixedVersion && VERSION.test(fixedVersion) ? {fixedVersion} : {}),
       ...(dependsOn.length ? {dependsOn} : {}),
     });
     seen.add(id);

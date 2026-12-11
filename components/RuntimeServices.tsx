@@ -41,6 +41,7 @@ interface ServiceView {
   appIcon: boolean;
   shareable: boolean;
   image: string;
+  requirement: string | null;
   dependsOn: string[];
 }
 
@@ -76,6 +77,11 @@ function viewFor(service: StoreAppService, app: StoreApp, services: readonly Sto
     appIcon: isApp,
     shareable: !isApp && fact !== null && service.shareable !== false,
     image: service.image,
+    requirement: service.fixedVersion
+      ? `Exactly ${service.fixedVersion}`
+      : service.minVersion
+        ? `${service.minVersion} or newer`
+        : null,
     dependsOn: dependencies,
   };
 }
@@ -174,6 +180,7 @@ export function RuntimeServices({app}: {app: StoreApp}) {
           {selected.role !== "App"
             ? <div><dt>Sharing</dt><dd>{selected.shareable ? "Can be shared across apps" : "Stays private to this app"}</dd></div>
             : null}
+          {selected.requirement ? <div><dt>Provider version</dt><dd>{selected.requirement}</dd></div> : null}
           {selected.dependsOn.length ? <div><dt>Starts after</dt><dd>{selected.dependsOn.join(", ")}</dd></div> : null}
         </dl>
 
