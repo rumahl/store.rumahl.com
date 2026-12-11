@@ -64,6 +64,8 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
   const lines = (app.releaseLines ?? []).filter((line) => line.maintained !== false);
   const showLines = lines.length > 1 || lines.some((line) => line.channel !== "stable" || line.status !== "active");
   const lineLabels = new Map((app.releaseLines ?? []).map((line) => [line.id, line.label]));
+  const lineStatus = new Map((app.releaseLines ?? []).map((line) => [line.id, line.status]));
+  const lineHeads = new Map((app.releaseLines ?? []).map((line) => [line.id, line.version]));
   const lineCounts = new Map<string, number>();
   for (const release of releases) {
     const line = release.line || versionLine(release.version);
@@ -90,7 +92,18 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
   const row = (release: StoreAppRelease) => <li key={release.version}>
     <div className="store-release-entry__heading">
       <strong>{/^v\d/i.test(release.version) ? release.version : `v${release.version}`}</strong>
-      {release.version === app.version ? <span className="store-release-entry__current">Current</span> : <span className="store-release-entry__archived">Archived</span>}
+      {(() => {
+        const line = release.line || versionLine(release.version);
+        const status = lineStatus.get(line);
+        if (release.version === app.version) return <span className="store-release-entry__current">Current</span>;
+        if (status === "eol" || status === "deprecated") {
+          return <span className="store-release-entry__eol" title="This line no longer receives updates">End of life</span>;
+        }
+        if (lineHeads.get(line) === release.version) {
+          return <span className="store-release-entry__maintained" title="Latest release of a maintained line">Maintained</span>;
+        }
+        return <span className="store-release-entry__older" title="Older release of a maintained line">Older</span>;
+      })()}
       {release.line && (showLines || (release.channel && release.channel !== "stable"))
         ? <span className="store-release-entry__line">{release.channel && release.channel !== "stable" ? `${release.channel} · ` : ""}{release.line}</span>
         : null}

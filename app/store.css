@@ -938,9 +938,17 @@ code { font-family: var(--mono); font-size: .92em; }
 .store-release-entry__download, .store-release-entry__unavailable { font-size: 12px; font-weight: 600; }
 .store-release-entry__unavailable { color: var(--store-muted); }
 .store-release-entry__actions .rwds-button { width: auto; }
-.store-release-entry__archived {
+.store-release-entry__maintained, .store-release-entry__older, .store-release-entry__eol {
   padding: 1px 6px; border-radius: var(--radius-pill); font-size: 10px; font-weight: 650;
-  color: var(--store-muted); background: var(--store-highlight);
+}
+.store-release-entry__maintained {
+  color: color-mix(in srgb, #2f7d5b 86%, var(--foreground));
+  background: color-mix(in srgb, #2f7d5b 13%, var(--surface));
+}
+.store-release-entry__older { color: var(--store-muted); background: var(--store-highlight); }
+.store-release-entry__eol {
+  color: color-mix(in srgb, #b42318 78%, var(--foreground));
+  background: color-mix(in srgb, #b42318 10%, var(--surface));
 }
 .store-release-entry__security {
   padding: 1px 6px; border-radius: var(--radius-pill); font-size: 10px; font-weight: 700;
