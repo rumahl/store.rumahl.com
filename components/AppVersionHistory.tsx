@@ -176,7 +176,7 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
             </div>
             <button type="button" className="rwds-dialog__close" onClick={() => setOpen(false)} aria-label="Close">×</button>
           </header>
-          <div className="rwds-dialog__body">
+          {open ? <div className="rwds-dialog__body">
             <p className="store-version-dialog__lead">Every signed package stays available. Installing another version keeps the app&apos;s private data; the OS asks for the usual install consent.</p>
             <div className="store-version-filters">
               <label className="store-version-filter store-version-filter--search">
@@ -207,7 +207,7 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
             {filteredReleases.length
               ? <ol className="store-version-dialog__list">{filteredReleases.map(row)}</ol>
               : <p className="store-version-dialog__empty">No versions match these filters.</p>}
-          </div>
+          </div> : null}
         </div>
       </dialog>
     </> : <>
