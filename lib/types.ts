@@ -5,6 +5,15 @@ export interface StoreAppSecurity {
   summary?: string;
 }
 
+export interface StoreAppAdvisory {
+  id: string;
+  severity?: "critical" | "high" | "medium" | "low";
+  summary?: string;
+  url?: string;
+  /** First release that fixes this advisory. */
+  fixed?: string;
+}
+
 export interface StoreAppRelease {
   version: string;
   releaseNotes: string;
@@ -17,6 +26,9 @@ export interface StoreAppRelease {
   signed?: boolean;
   /** The release fixes a known vulnerability. */
   security?: StoreAppSecurity;
+  /** This release is affected by one or more public advisories. */
+  vulnerable?: boolean;
+  advisories?: StoreAppAdvisory[];
   /** Maintenance line, such as "2" or "2026.12". */
   line?: string;
   /** Release channel, such as stable or beta. */

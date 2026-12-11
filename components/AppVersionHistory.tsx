@@ -47,6 +47,8 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
       ...(current?.releaseNotesUrl ? {releaseNotesUrl: current.releaseNotesUrl} : {}),
       signed: current?.signed ?? app.signed,
       ...(current?.security ? {security: current.security} : {}),
+      ...(current?.vulnerable ? {vulnerable: true} : {}),
+      ...(current?.advisories ? {advisories: current.advisories} : {}),
       ...(current?.line ? {line: current.line} : {}),
       ...(current?.channel ? {channel: current.channel} : {}),
     },
@@ -93,6 +95,7 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
             title={release.security.advisory ? `Security advisory ${release.security.advisory}` : "Security patch"}
           >Security patch</span>
         : null}
+      {release.vulnerable ? <span className="store-release-entry__vulnerable" title="Affected by a published security advisory">Affected</span> : null}
       {release.publishedAt ? <time dateTime={release.publishedAt}>{releaseDate.format(new Date(release.publishedAt))}</time> : null}
     </div>
     {release.security?.summary || release.security?.advisory
@@ -105,6 +108,15 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
     {release.releaseNotes.trim()
       ? <ReleaseNotes source={release.releaseNotes} />
       : <p>No release notes were supplied.</p>}
+    {release.advisories?.length ? <div className="store-version-advisories">
+      {release.advisories.map((advisory) => <p className="store-version-advisory" key={advisory.id}>
+        <span data-severity={advisory.severity ?? "medium"}>{advisory.severity ?? "advisory"}</span>{" "}
+        <code>{advisory.id}</code>
+        {advisory.summary ? <> · {advisory.summary}</> : null}
+        {advisory.fixed ? <> · fixed in v{advisory.fixed}</> : null}
+        {advisory.url ? <> · <a href={advisory.url} target="_blank" rel="noreferrer">Advisory ↗</a></> : null}
+      </p>)}
+    </div> : null}
     {release.releaseNotesUrl
       ? <a className="store-release-entry__notes-link" href={release.releaseNotesUrl} target="_blank" rel="noreferrer">Full release notes ↗</a>
       : null}
@@ -126,6 +138,15 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
   </li>;
 
   return <>
+    {releases[0]?.vulnerable ? <aside className="store-warning" role="alert">
+      <strong>This version is affected by a security advisory</strong>
+      <p>
+        {releases[0].advisories?.map((advisory) => advisory.id).join(", ") || "A security advisory"}
+        {releases[0].advisories?.some((advisory) => advisory.fixed)
+          ? ` — update to v${releases[0].advisories.find((advisory) => advisory.fixed)?.fixed}.`
+          : " — update to a newer release."}
+      </p>
+    </aside> : null}
     {showLines ? <section className="store-app-section store-release-lines" aria-labelledby="release-lines">
       <h2 id="release-lines">Release lines</h2>
       <p>This app is maintained in more than one line. Choosing a line keeps it for automatic updates; a move to another line is offered as a major upgrade and needs a confirmation.</p>

@@ -1,6 +1,6 @@
 import {promises as fs} from "node:fs";
 import path from "node:path";
-import type {Catalog, Editorial, EditorialCollection, EditorialFeature, EditorialHero, StoreApp, StoreAppLine, StoreAppRelease, StoreAppService, StoreAppServiceProvider, StoreTheme} from "./types";
+import type {Catalog, Editorial, EditorialCollection, EditorialFeature, EditorialHero, StoreApp, StoreAppAdvisory, StoreAppLine, StoreAppRelease, StoreAppService, StoreAppServiceProvider, StoreTheme} from "./types";
 
 const DEFAULT_CATALOG_URL = "https://raw.githubusercontent.com/rumahl/apps/main/store.json";
 const MAX_CATALOG_BYTES = 2 * 1024 * 1024;
@@ -125,6 +125,38 @@ function normalizeSecurity(value: unknown): StoreAppRelease["security"] {
   };
 }
 
+const ADVISORY_SEVERITIES: ReadonlySet<string> = new Set(["critical", "high", "medium", "low"]);
+
+function normalizeAdvisories(value: unknown, base: string): StoreAppAdvisory[] {
+  if (!Array.isArray(value)) return [];
+  const advisories: StoreAppAdvisory[] = [];
+  const seen = new Set<string>();
+  for (const item of value.slice(0, 8)) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const record = item as Record<string, unknown>;
+    const id = text(record.id, 128);
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    const severity = text(record.severity, 16).toLowerCase();
+    const summary = text(record.summary, 500);
+    const fixed = text(record.fixed, 64);
+    let url: string | undefined;
+    try {
+      url = record.url === undefined ? undefined : packageUrl(record.url, base);
+    } catch {
+      // Ignore a malformed advisory link.
+    }
+    advisories.push({
+      id,
+      ...(ADVISORY_SEVERITIES.has(severity) ? {severity: severity as StoreAppAdvisory["severity"]} : {}),
+      ...(summary ? {summary} : {}),
+      ...(url ? {url} : {}),
+      ...(fixed ? {fixed} : {}),
+    });
+  }
+  return advisories;
+}
+
 function normalizeVersionHistory(value: unknown, base: string): StoreAppRelease[] {
   if (!Array.isArray(value)) return [];
   const releases: StoreAppRelease[] = [];
@@ -152,6 +184,8 @@ function normalizeVersionHistory(value: unknown, base: string): StoreAppRelease[
       // A malformed notes URL must not make the whole catalog unavailable.
     }
     const security = normalizeSecurity(entry.security);
+    const advisories = normalizeAdvisories(entry.advisories, base);
+    const vulnerable = entry.vulnerable === true || advisories.length > 0;
     const line = text(entry.line, 64);
     const channel = text(entry.channel, 32);
     releases.push({
@@ -162,6 +196,8 @@ function normalizeVersionHistory(value: unknown, base: string): StoreAppRelease[
       ...(releaseNotesUrl ? {releaseNotesUrl} : {}),
       ...(entry.signed === true || entry.signed === false ? {signed: entry.signed} : {}),
       ...(security ? {security} : {}),
+      ...(vulnerable ? {vulnerable: true} : {}),
+      ...(advisories.length ? {advisories} : {}),
       ...(line ? {line} : {}),
       ...(channel ? {channel} : {}),
     });
