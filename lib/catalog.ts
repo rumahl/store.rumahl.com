@@ -131,7 +131,7 @@ function normalizeAdvisories(value: unknown, base: string): StoreAppAdvisory[] {
   if (!Array.isArray(value)) return [];
   const advisories: StoreAppAdvisory[] = [];
   const seen = new Set<string>();
-  for (const item of value.slice(0, 32)) {
+  for (const item of value.slice(0, 128)) {
     if (!item || typeof item !== "object" || Array.isArray(item)) continue;
     const record = item as Record<string, unknown>;
     const id = text(record.id, 128);
