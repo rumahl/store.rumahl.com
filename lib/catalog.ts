@@ -592,7 +592,7 @@ async function fetchPublishedBytes(source: string, accept: string): Promise<Uint
           authorization: `Bearer ${token}`,
           "x-github-api-version": "2022-11-28",
         },
-        next: {revalidate: 30},
+        cache: "no-store",
         signal: AbortSignal.timeout(10_000),
       });
       if (response.ok) return new Uint8Array(await response.arrayBuffer());
@@ -603,7 +603,7 @@ async function fetchPublishedBytes(source: string, accept: string): Promise<Uint
 
   const response = await fetch(source, {
     headers: {accept},
-    next: {revalidate: 60},
+    cache: "no-store",
     signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) throw new CatalogUnavailableError();
