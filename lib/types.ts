@@ -138,6 +138,11 @@ export interface StoreApp {
   availabilityNote?: string;
   /** The maintainer identity that curated this upcoming release. */
   curatedBy?: string;
+  /** Split catalog: immutable detail file with version history and advisories. */
+  detailPath?: string;
+  detailUrl?: string;
+  detailSha256?: string;
+  detailBytes?: number;
 }
 
 export interface StoreTheme {

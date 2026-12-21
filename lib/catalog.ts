@@ -1,3 +1,4 @@
+import {createHash} from "node:crypto";
 import {promises as fs} from "node:fs";
 import path from "node:path";
 import type {Catalog, Editorial, EditorialCollection, EditorialFeature, EditorialHero, StoreApp, StoreAppAdvisory, StoreAppLine, StoreAppRelease, StoreAppService, StoreAppServiceProvider, StoreTheme} from "./types";
@@ -369,7 +370,34 @@ function normalizeApp(value: unknown, base: string): StoreApp {
     availableAt: text(app.availableAt, 40) || null,
     ...(text(app.availabilityNote, 160) ? {availabilityNote: text(app.availabilityNote, 160)} : {}),
     ...(text(app.curatedBy, 64) ? {curatedBy: text(app.curatedBy, 64)} : {}),
+    ...detailFields(app),
   };
+}
+
+function detailFields(app: Record<string, unknown>): Pick<StoreApp, "detailPath" | "detailUrl" | "detailSha256" | "detailBytes"> {
+  const detailPath = typeof app.detailPath === "string" && /^catalog\/apps\/[A-Za-z0-9._-]+\/[0-9a-f]{64}\.json$/.test(app.detailPath)
+    ? app.detailPath
+    : undefined;
+  const detailUrl = typeof app.detailUrl === "string" && /^https:\/\//.test(app.detailUrl) ? app.detailUrl : undefined;
+  const detailSha256 = typeof app.detailSha256 === "string" && /^[0-9a-f]{64}$/.test(app.detailSha256)
+    ? app.detailSha256
+    : undefined;
+  const detailBytes = typeof app.detailBytes === "number" && Number.isSafeInteger(app.detailBytes) && app.detailBytes > 0
+    ? app.detailBytes
+    : undefined;
+  return {
+    ...(detailPath ? {detailPath} : {}),
+    ...(detailUrl ? {detailUrl} : {}),
+    ...(detailSha256 ? {detailSha256} : {}),
+    ...(detailBytes ? {detailBytes} : {}),
+  };
+}
+
+/** Parses and validates the full detail file for one app. */
+export function parseAppDetail(value: unknown, base: string, expectedId: string): StoreApp {
+  const app = normalizeApp(value, base);
+  if (app.id !== expectedId) throw new CatalogUnavailableError("Catalog detail does not match the app.");
+  return app;
 }
 
 function normalizeTheme(value: unknown, base: string): StoreTheme {
@@ -581,7 +609,8 @@ function catalogGithubToken(): string {
  * token is available. The API has a 60-second cache; the raw CDN has five
  * minutes. Both return the exact published bytes.
  */
-async function fetchPublishedBytes(source: string, accept: string): Promise<Uint8Array> {
+async function fetchPublishedBytes(source: string, accept: string, immutable = false): Promise<Uint8Array> {
+  const cache = immutable ? "force-cache" : "no-store";
   const token = catalogGithubToken();
   const api = token ? githubContentsUrl(source) : null;
   if (api) {
@@ -592,7 +621,7 @@ async function fetchPublishedBytes(source: string, accept: string): Promise<Uint
           authorization: `Bearer ${token}`,
           "x-github-api-version": "2022-11-28",
         },
-        cache: "no-store",
+        cache,
         signal: AbortSignal.timeout(10_000),
       });
       if (response.ok) return new Uint8Array(await response.arrayBuffer());
@@ -603,11 +632,50 @@ async function fetchPublishedBytes(source: string, accept: string): Promise<Uint
 
   const response = await fetch(source, {
     headers: {accept},
-    cache: "no-store",
+    cache,
     signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) throw new CatalogUnavailableError();
   return new Uint8Array(await response.arrayBuffer());
+}
+
+/** Loads the immutable detail file (version history and advisories) of an app. */
+export async function loadAppDetail(app: StoreApp, source = catalogSource()): Promise<StoreApp> {
+  if (!app.detailUrl && !(process.env.CATALOG_FILE?.trim() && app.detailPath)) return app;
+  let bytes: Uint8Array | null = null;
+  const local = process.env.CATALOG_FILE?.trim();
+  if (local && app.detailPath) {
+    try {
+      bytes = new Uint8Array(await fs.readFile(path.resolve(path.dirname(local), app.detailPath)));
+    } catch {
+      bytes = null;
+    }
+  }
+  if (!bytes) {
+    if (!app.detailUrl) throw new CatalogUnavailableError("Catalog detail URL is missing.");
+    bytes = await fetchPublishedBytes(app.detailUrl, "application/json", true);
+  }
+  if (app.detailBytes !== undefined && bytes.byteLength !== app.detailBytes) {
+    throw new CatalogUnavailableError("Catalog detail size does not match.");
+  }
+  if (app.detailSha256) {
+    const digest = createHash("sha256").update(bytes).digest("hex");
+    if (digest !== app.detailSha256) throw new CatalogUnavailableError("Catalog detail hash does not match.");
+  }
+  let value: unknown;
+  try {
+    value = JSON.parse(Buffer.from(bytes).toString("utf8"));
+  } catch {
+    throw new CatalogUnavailableError("Catalog detail is not valid JSON.");
+  }
+  const detail = parseAppDetail(value, app.detailUrl ?? source, app.id);
+  return {
+    ...detail,
+    ...(app.detailPath ? {detailPath: app.detailPath} : {}),
+    ...(app.detailUrl ? {detailUrl: app.detailUrl} : {}),
+    ...(app.detailSha256 ? {detailSha256: app.detailSha256} : {}),
+    ...(app.detailBytes !== undefined ? {detailBytes: app.detailBytes} : {}),
+  };
 }
 
 export async function getCatalog(): Promise<Catalog> {

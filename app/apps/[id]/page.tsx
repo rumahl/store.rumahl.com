@@ -14,7 +14,7 @@ import {ReportDialog} from "@/components/ReportDialog";
 import {UpcomingAvailability} from "@/components/UpcomingAvailability";
 import {UpcomingReleaseButton} from "@/components/UpcomingReleaseButton";
 import {availabilityLabel, releaseDateLabel} from "@/lib/upcoming";
-import {allCatalogApps, findApp, getCatalog} from "@/lib/catalog";
+import {allCatalogApps, findApp, getCatalog, loadAppDetail} from "@/lib/catalog";
 import {publisherHref, publisherKey} from "@/lib/publishers";
 import {developerHref, githubProfile, maintainerHref, maintainerLogin} from "@/lib/people";
 import {SignedBadge} from "@/components/SignedBadge";
@@ -37,8 +37,11 @@ export async function generateMetadata({params}: {params: Promise<{id: string}>}
 export default async function AppDetailPage({params}: {params: Promise<{id: string}>}) {
   const {id} = await params;
   const catalog = await getCatalog();
-  const app = findApp(catalog, decodeURIComponent(id));
-  if (!app) notFound();
+  const found = findApp(catalog, decodeURIComponent(id));
+  if (!found) notFound();
+  // The index carries the listing fields; the immutable detail file carries
+  // the full version history and advisories for this app only.
+  const app = await loadAppDetail(found).catch((error) => { console.error("DETAIL_ERR", error); return found; });
   const related = [...allCatalogApps(catalog)]
     .filter((entry) => entry.id !== app.id)
     .sort((left, right) => Number(right.categories.some((category) => app.categories.includes(category))) - Number(left.categories.some((category) => app.categories.includes(category))) || left.title.localeCompare(right.title))
