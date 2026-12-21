@@ -32,7 +32,7 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
 
   const [versionQuery, setVersionQuery] = useState("");
   const [lineFilter, setLineFilter] = useState("all");
-  const [kindFilter, setKindFilter] = useState<"all" | "security" | "current">("all");
+  const [kindFilter, setKindFilter] = useState<"all" | "security" | "affected" | "current">("all");
 
   // An upcoming release has no package and no known version yet.
   if (app.showcase) return null;
@@ -83,6 +83,7 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
     const line = release.line || versionLine(release.version);
     if (lineFilter !== "all" && line !== lineFilter) return false;
     if (kindFilter === "security" && !release.security) return false;
+    if (kindFilter === "affected" && !release.vulnerable) return false;
     if (kindFilter === "current" && release.version !== app.version) return false;
     if (!needle) return true;
     const haystack = `${release.version} ${line} ${release.channel ?? ""} ${release.security?.advisory ?? ""} ${release.security?.summary ?? ""} ${release.releaseNotes}`.toLowerCase();
@@ -135,7 +136,7 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
         <span data-severity={advisory.severity ?? "medium"}>{advisory.severity ?? "advisory"}</span>{" "}
         <code>{advisory.id}</code>
         {advisory.summary ? <> · {advisory.summary}</> : null}
-        {advisory.fixed ? <> · fixed in v{advisory.fixed}</> : null}
+        {advisory.fixed ? <> · fixed in v{advisory.fixed}</> : <> · no fixed release yet</>}
         {advisory.url ? <> · <a href={advisory.url} target="_blank" rel="noreferrer">Advisory ↗</a></> : null}
       </p>)}
     </div> : null}
@@ -166,7 +167,7 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
         {current.advisories?.map((advisory) => advisory.id).join(", ") || "A security advisory"}
         {current.advisories?.some((advisory) => advisory.fixed)
           ? ` — update to v${current.advisories.find((advisory) => advisory.fixed)?.fixed}.`
-          : " — update to a newer release."}
+          : " — no fixed release is known yet."}
       </p>
     </aside> : null}
     {showLines ? <section className="store-app-section store-release-lines" aria-labelledby="release-lines">
@@ -243,6 +244,7 @@ export function AppVersionHistory({app, projectUrl}: {app: StoreApp; projectUrl:
                 <select value={kindFilter} onChange={(event) => setKindFilter(event.target.value as typeof kindFilter)}>
                   <option value="all">All versions</option>
                   <option value="security">Security patches</option>
+                  <option value="affected">Affected versions</option>
                   <option value="current">Current only</option>
                 </select>
               </label>
