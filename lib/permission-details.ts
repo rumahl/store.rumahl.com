@@ -172,9 +172,6 @@ const DETAILS: Record<string, Omit<PermissionDetail, "id">> = {
   },
 };
 
-/** Unique platform permission ids: the three network scopes plus the rest. */
-export const PLATFORM_PERMISSION_COUNT = 3 + Object.keys(DETAILS).length;
-
 const NETWORK: Record<string, Record<string, Omit<PermissionDetail, "id">>> = {
   web: {
     "com.rumahl.os.network": {
