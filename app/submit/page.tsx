@@ -5,7 +5,7 @@ import {sourceUrl} from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "Submit",
-  description: "Submit an app or theme to the public rumahl store through GitHub issues and pull requests.",
+  description: "Submit a GitHub repository; the rumahl store bot prepares the app, then a maintainer tests and approves it.",
 };
 
 export default function SubmitPage() {
@@ -13,8 +13,9 @@ export default function SubmitPage() {
     <header className="store-catalog-head">
       <h1>Submit<span>.</span></h1>
       <p className="store-catalog-lead">
-        Bring something useful. The public store is curated, not an upload form. Every app and theme
-        starts as an issue and lands as a reviewed pull request, so the catalog stays small enough to trust.
+        Bring something useful. Submit a public GitHub repository and the store bot prepares the rest:
+        release, container image, listing, icon, signed first package and automatic updates. Every new app
+        still lands as a reviewed pull request after a maintainer tests it in rumahl OS.
       </p>
       <div className="store-page-actions">
         <a className="rwds-button" data-variant="primary" href="https://github.com/rumahl/apps/issues/new?template=app-submission.yml">Open an app issue</a>
@@ -26,13 +27,14 @@ export default function SubmitPage() {
       <section className="store-app-section">
         <span className="store-eyebrow">01 · App</span>
         <h2>Submit an app</h2>
-        <p>Web, container or native. The listing needs a package source, an accurate upstream developer and a build a reviewer can install. rumahl signs curated packages after review, in CI or on the signing machine.</p>
+        <p>Start with the public GitHub repository of a container app. The bot resolves the latest stable release and image, fills the metadata and opens a reviewable pull request. Optional fields let you override the display name, app ID, version, summary, categories or test notes.</p>
         <ul className="store-feature-list">
-          <li>A stable app ID and an accurate upstream developer</li>
-          <li>Curated apps are signed by rumahl; no submitter key is needed. Unsigned packages are allowed and marked in the store.</li>
-          <li>A build a reviewer can install and verify</li>
-          <li>Icon, real screenshots, summary and up to six categories</li>
-          <li>Runtime, permissions and a public source or package URL</li>
+          <li>A public GitHub repository and the ownership, rights and review confirmations</li>
+          <li>Bot-generated listing, manifest, icon (or placeholder), README description and categories</li>
+          <li>A digest-pinned first package signed by the curated store key in CI; no submitter key is needed</li>
+          <li>Automatic future updates from upstream releases, recorded per app</li>
+          <li>A maintainer tests the app in rumahl OS and approves the exact commit before release</li>
+          <li>Web or native apps can use the manual template and pull request path</li>
         </ul>
         <div className="store-submit-actions">
           <a className="rwds-button" data-variant="primary" href="https://github.com/rumahl/apps/issues/new?template=app-submission.yml">Open app issue</a>
@@ -58,31 +60,31 @@ export default function SubmitPage() {
       </section>
 
       <section data-wide="true" className="store-app-section" aria-labelledby="submit-workflow-title">
-        <SectionHead id="submit-workflow-title" kicker="The workflow" title="Issue, pull request, catalog." />
+        <SectionHead id="submit-workflow-title" kicker="The workflow" title="Repository, prepared pull request, tested approval." />
         <ol className="store-workflow">
           <li>
             <span>01</span>
             <div>
               <strong>Open an issue</strong>
-              <p>Use the app or theme form: ID, publisher, version, runtime and what a reviewer should test.</p>
+              <p>Give the public GitHub repository and check the ownership, distribution and review confirmations. Image, app ID, name, version, summary, description, categories and reviewer test notes are optional hints.</p>
             </div>
           </li>
           <li>
             <span>02</span>
             <div>
-              <strong>Submit the package</strong>
-              <p>A listed app can be imported automatically from its store-signed release. A new app needs one pull request with the listing, icon, screenshots and source repository; rumahl signs it after review, in CI or on the signing machine.</p>
+              <strong>The bot prepares the app</strong>
+              <p>It resolves the latest release and image, inspects ports and volumes, writes the listing, manifest, icon, screenshots and a signed first package, adds the app to automatic updates, validates everything and opens a pull request. Every detected value and warning is reported back on the issue.</p>
             </div>
           </li>
           <li>
             <span>03</span>
             <div>
-              <strong>Review, merge and publish</strong>
-              <p>A maintainer reviews every import. After merge, the catalog workflow regenerates <code>store.json</code> and the package documents; the storefront reads them at runtime.</p>
+              <strong>Test, approve and publish</strong>
+              <p>A maintainer installs the app in rumahl OS and tests launch, the main flow, permissions and uninstall, then comments <code>/approve-new-app &lt;head-sha&gt;</code> for the exact current commit. Only then can the pull request merge. After merge, the catalog workflow regenerates <code>store.json</code> and the package documents; the storefront reads them at runtime.</p>
             </div>
           </li>
         </ol>
-        <p className="store-fineprint">Already listed? Once the store signs a new release, the catalog updates automatically through the release dispatch; the storefront needs no deployment. Apps without that workflow can open an issue for each new version.</p>
+        <p className="store-fineprint">The bot never merges a new app. Once listed, every stable upstream release is published to the store automatically, including major versions. Major-upgrade consent stays a rumahl OS automatic-update setting, so consenting on a device does not hold back the store catalog. The storefront needs no deployment per release.</p>
         <div className="store-warning">
           <strong>Issues and pull requests are public.</strong>
           <p>Never paste private keys, signing seeds, tokens or user data. Report a vulnerability through <a href="https://rumahl.com/security">rumahl.com/security</a> instead of a public issue.</p>
@@ -92,12 +94,12 @@ export default function SubmitPage() {
       <section data-wide="true" className="store-app-section" aria-labelledby="submit-review-title">
         <SectionHead id="submit-review-title" kicker="Review" title="What a maintainer checks." />
         <ul className="store-feature-list">
-          <li>The upstream developer (optionally GitHub-verified), submitter and the store signing identity</li>
-          <li>The signed manifest and every digest in the release</li>
+          <li>The upstream repository, developer, license, submitter and store signing identity</li>
+          <li>The signed manifest, pinned image digest, port, volumes and update mapping</li>
           <li>Listing copy, icon, screenshots and categories against the package</li>
-          <li>Runtime, permission surface and the install test in rumahl OS</li>
-          <li>That no private material is part of the release</li>
-          <li>That a removal or revocation can happen without breaking installed users</li>
+          <li>Launch, main flow, permission surface and uninstall in rumahl OS</li>
+          <li>The explicit <code>/approve-new-app &lt;head-sha&gt;</code> approval tied to the tested commit</li>
+          <li>That no private material is part of the release and revocation remains possible</li>
         </ul>
       </section>
 
