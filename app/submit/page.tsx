@@ -32,6 +32,7 @@ export default function SubmitPage() {
           <li>A public GitHub repository and the ownership, rights and review confirmations</li>
           <li>Bot-generated listing, manifest, icon (or placeholder), README description and categories</li>
           <li>A digest-pinned first package signed by the curated store key in CI; no submitter key is needed</li>
+          <li>Verified publishers can keep their own Ed25519 key: download <code>rumahl-package</code>, submit a signed registration request and sign releases themselves</li>
           <li>Automatic future updates from upstream releases, recorded per app</li>
           <li>A maintainer tests the app in rumahl OS and approves the exact commit before release</li>
           <li>Web or native apps can use the manual template and pull request path</li>
@@ -40,6 +41,7 @@ export default function SubmitPage() {
           <a className="rwds-button" data-variant="primary" href="https://github.com/rumahl/apps/issues/new?template=app-submission.yml">Open app issue</a>
           <a className="store-section-link" href="https://github.com/rumahl/apps/blob/main/CONTRIBUTING.md">Read the guide</a>
           <a className="store-section-link" href="https://github.com/rumahl/apps/blob/main/docs/signing-keys.md">Signing keys</a>
+          <a className="store-section-link" href="https://rumahl.dev/docs/publisher-signing/">Publisher signing</a>
         </div>
       </section>
 
